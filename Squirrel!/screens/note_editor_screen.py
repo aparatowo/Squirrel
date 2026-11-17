@@ -33,7 +33,7 @@ class NoteEditorScreen(BaseScreen):
         self.cursor_line = 0
         self.cursor_col = 0
         self.scroll_top = 0              # first visible SCREEN row
-        self.max_visible_lines = ROWS
+        self.max_visible_lines = ROWS                         # (the classic number; the large text shows fewer)
         self.menu_name = "NOTES"
         self.file_index = None           # None = a new item, an int = the file being edited
         self.max_chars = 1000
@@ -63,7 +63,7 @@ class NoteEditorScreen(BaseScreen):
         self.cursor_col = len(self.body_lines[self.cursor_line])
         self.scroll_top = 0
         self._want = None
-        self._scroll(layout(self.body_lines, COLS))
+        self._scroll(self._box().layout(self.body_lines))
 
         if hasattr(self.app, 'keypad'):
             self.app.keypad.set_text_mode(True)
@@ -74,6 +74,10 @@ class NoteEditorScreen(BaseScreen):
 
     # ------------------------------------------------------------------ helpers
 
+    def _box(self):
+        """The geometry of the text (wrapping, rows, letter widths): the classic one, or the large text's."""
+        return self.app.renderer.text_box("editor")
+
     def _current_line(self):
         return self.body_lines[self.cursor_line]
 
@@ -82,7 +86,7 @@ class NoteEditorScreen(BaseScreen):
 
     def _scroll(self, rows):
         row, _off = locate(rows, self.cursor_line, self.cursor_col)
-        self.scroll_top = scroll_to(self.scroll_top, row, ROWS, len(rows))
+        self.scroll_top = scroll_to(self.scroll_top, row, self._box().rows, len(rows))
 
     def _title(self):
         """The first non-empty line, at most title_max characters of it."""
@@ -149,7 +153,7 @@ class NoteEditorScreen(BaseScreen):
             self.app.set_screen("MENU", menu_name=self.menu_name)
             return
 
-        rows = layout(self.body_lines, COLS)
+        rows = self._box().layout(self.body_lines)
         cur = self._current_line()
         vertical = False
 
@@ -207,7 +211,7 @@ class NoteEditorScreen(BaseScreen):
 
         if not vertical:
             self._want = None
-        self._scroll(layout(self.body_lines, COLS))
+        self._scroll(self._box().layout(self.body_lines))
 
     # ------------------------------------------------------------------ drawing
 
@@ -222,25 +226,32 @@ class NoteEditorScreen(BaseScreen):
         renderer.render_keypad_mode_indicator(getattr(self.app, 'keypad', None))
         Lcd.drawRect(5, 22, 230, 88, theme["ACCENT"])
 
-        rows = layout(self.body_lines, COLS)
+        box = self._box()
+        rows = box.layout(self.body_lines)
         row, offset = locate(rows, self.cursor_line, self.cursor_col)
-        self.scroll_top = scroll_to(self.scroll_top, row, ROWS, len(rows))
+        self.scroll_top = scroll_to(self.scroll_top, row, box.rows, len(rows))
 
         Lcd.setTextColor(theme["FG"], theme["BG"])
-        for i in range(ROWS):
+        Lcd.setTextSize(box.size)
+        for i in range(box.rows):
             index = self.scroll_top + i
             if index >= len(rows):
                 break
             line_no, start, end = rows[index]
-            Lcd.drawString(self.body_lines[line_no][start:end], TEXT_X, TEXT_Y + i * ROW_H)
+            Lcd.drawString(self.body_lines[line_no][start:end], TEXT_X, TEXT_Y + i * box.row_h)
 
-        if self.scroll_top <= row < self.scroll_top + ROWS:      # the cursor: a bar under the character
-            Lcd.fillRect(TEXT_X + 6 * offset, TEXT_Y + (row - self.scroll_top) * ROW_H + 10, 6, 2, theme["ACCENT"])
+        if self.scroll_top <= row < self.scroll_top + box.rows:   # the cursor: a bar under the character
+            line_no, start, _end = rows[row]
+            text = self.body_lines[line_no]
+            x = TEXT_X + box.x_of(text[start:start + offset])      # where the letters before it really end (not 6 px each)
+            width = box.charw(text[start + offset]) if start + offset < len(text) else box.charw(" ")
+            Lcd.fillRect(x, TEXT_Y + (row - self.scroll_top) * box.row_h + box.underline_dy(), width, 2, theme["ACCENT"])
+        Lcd.setTextSize(renderer.fonts["MENU_ITEM"])
         Lcd.setTextColor(theme["ACCENT"], theme["BG"])
         if self.scroll_top > 0:                                   # more text above / below
             Lcd.drawString("^", 227, 25)
-        if self.scroll_top + ROWS < len(rows):
-            Lcd.drawString("v", 227, 25 + (ROWS - 1) * ROW_H)
+        if self.scroll_top + box.rows < len(rows):
+            Lcd.drawString("v", 227, 25 + (box.rows - 1) * box.row_h)
 
         Lcd.setTextColor(theme["FG"], theme["BG"])
         if self.menu_name == "MIND":

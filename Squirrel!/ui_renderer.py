@@ -2,16 +2,24 @@ from gfx import Lcd, SCREEN_W, SCREEN_H
 from nuts import THEME, FONTS_THEME, named_color
 from appconfig import cfg
 from i18n import _
-from text_layout import wrap_line
+from text_layout import wrap_line, TextBox
 
 VIEW_WIDTH = 26                 # characters in a row of the viewer's box (the font is wider than 6 px)
 
 
-def view_rows(content):
-    """The viewer's rows: each line of the text wrapped at spaces."""
+LARGE_ROW_H = 19                # large text (setting LARGE_TEXT): size 2, 16 px letters, rows 19 px apart
+LARGE_MENU_ROWS = 4             # the rows of a list that fit at that size
+
+# the text boxes: (characters per row, rows, row height, height of the room for rows, large: width of a row in pixels)
+_BOXES = {"editor": (36, 6, 13, 84, 214), "viewer": (VIEW_WIDTH, 5, 14, 80, 214), "prompt": (VIEW_WIDTH, 5, 14, 66, 214)}
+
+
+def view_rows(content, box=None):
+    """The viewer's rows: each line of the text wrapped at spaces (in a TextBox's way, if one is given)."""
     rows = []
     for line in content.split("\n"):
-        for a, b in wrap_line(line, VIEW_WIDTH):
+        pieces = wrap_line(line, box.px, box.charw) if box is not None and box.px else wrap_line(line, VIEW_WIDTH)
+        for a, b in pieces:
             rows.append(line[a:b])
     return rows
 
@@ -53,6 +61,7 @@ class UIRenderer:
         self.theme = THEME
         self.fonts = FONTS_THEME
         self.bars = None               # bars.StatusBars, set by the app
+        self._widths = {}              # text size -> {character: width in pixels}, see _charw
         self._bar_cache = {}           # what each bar currently shows on screen: only changes are redrawn
         self._bars_kind = None         # which bars the screen that was drawn last has: "clock" | "menu"
         self._list = None              # the list on screen (render_menu): (what it shows, the selected row) or None
@@ -68,6 +77,29 @@ class UIRenderer:
         normal = cfg.get("COLOR_KEY_NORMAL")          # "text" = the colour of the text itself
         self.theme["KEY_NORMAL"] = self.theme["FG"] if normal == "text" else named_color(normal)
 
+    def large_text(self):
+        """Lists, notes and editors in large letters (setting LARGE_TEXT)."""
+        return bool(cfg.get("LARGE_TEXT"))
+
+    def _charw(self, size):
+        """A function: character -> its width in pixels at text size `size` (measured once per character)."""
+        cache = self._widths.setdefault(size, {})
+
+        def width(ch):
+            w = cache.get(ch)
+            if w is None:
+                w = cache[ch] = Lcd.text_width(ch, size)
+            return w
+        return width
+
+    def text_box(self, kind):
+        """The TextBox of "editor" (note, Mind dump), "viewer" or "prompt": the classic character grid, or - with LARGE_TEXT - size 2 wrapped by the
+        real width of the letters.  Measuring may change the display's text size: call it before the screen sets its own."""
+        cols, rows, row_h, room, px = _BOXES[kind]
+        if self.large_text():
+            return TextBox(2, cols, max(1, room // LARGE_ROW_H), LARGE_ROW_H, self._charw(2), px)
+        return TextBox(self.fonts["MENU_ITEM"], cols, rows, row_h, self._charw(self.fonts["MENU_ITEM"]))
+
     def detach(self):
         """No longer follow the settings (a renderer used only for a moment: squirrel_boot's early clock)."""
         cfg.off_change(self._on_setting_changed)
@@ -75,6 +107,10 @@ class UIRenderer:
     def _on_setting_changed(self, key, value):
         if key.startswith("COLOR_"):
             self._apply_colors()
+        elif key == "LARGE_TEXT":
+            self._list = None          # the rows are laid out anew
+        elif key in ("FONT_ENABLED", "LANGUAGE"):
+            self._widths = {}          # another font: other letter widths
 
     def clear(self):
         Lcd.fillScreen(self.theme["BG"])
@@ -288,13 +324,16 @@ class UIRenderer:
         before (another screen, a warning over the list) is left."""
         Lcd.fillRect(0, y, SCREEN_W, h, self.theme["BG"])
 
-    def _menu_row(self, y, text, selected):
-        self._band(y - 2, 15)
+    def _menu_row(self, y, text, selected, large=False):
+        self._band(y - 2, LARGE_ROW_H + 1 if large else 15)
         Lcd.setTextColor(self.theme["ACCENT" if selected else "FG"], self.theme["BG"])
-        Lcd.drawString(("> " if selected else "  ") + text[:36], 5, y)   # "> " + 36 characters: the screen's width
+        line = ("> " if selected else "  ") + text
+        Lcd.drawString(line[:(_SCREEN_W - 9) // 12] if large else line[:38], 5, y)   # normal: "> " + 36 characters: the screen's width
 
     def _menu_bottom(self, y, selected_index, total_items):
         self._band(y - 2, SCREEN_H - (y - 2))                   # under the rows, to the bottom
+        if self.large_text():
+            Lcd.setTextSize(1)                                  # the counter is small, whatever the rows are
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
         pos_info = f"[{selected_index + 1}/{total_items}]"
         Lcd.drawString(pos_info, 236 - 6 * len(pos_info), 124)          # where we are in the list, bottom right
@@ -302,32 +341,48 @@ class UIRenderer:
     def render_menu(self, title, items, selected_index, scroll_offset, max_visible=5):
         """A list with a title.  When only the selection moved since the last call (the same rows, scrolled the same,
         nothing drawn over them since: see forget_list), only the row it left, the row it came to and the [n/m]
-        counter are painted again - not the whole screen."""
+        counter are painted again - not the whole screen.  With LARGE_TEXT the rows are size 2 and fewer fit: the list scrolls to
+        keep the selected row in view whatever the caller counted."""
         t = self.theme
+        large = self.large_text()
+        if large:
+            max_visible = min(max_visible, LARGE_MENU_ROWS)
+            scroll_offset = max(0, min(scroll_offset, selected_index))
+            scroll_offset = max(scroll_offset, selected_index - max_visible + 1)
+        size = 2 if large else self.fonts["MENU_ITEM"]
+        top, pitch = (38, 20) if large else (40, 15)
         visible = tuple(items[scroll_offset : scroll_offset + max_visible])
-        what = (title, visible, len(items), scroll_offset, self.fonts["MENU_ITEM"], t["FG"], t["BG"], t["ACCENT"],
-                self.bars is not None and cfg.get("BARS_MENU"))
+        what = (title, visible, len(items), scroll_offset, size, t["FG"], t["BG"], t["ACCENT"],
+                self.bars is not None and not large and cfg.get("BARS_MENU"))
         last, self._list = self._list, (what, selected_index)
         if last is not None and last[0] == what:
-            Lcd.setTextSize(self.fonts["MENU_ITEM"])
+            Lcd.setTextSize(size)
             for index in (last[1], selected_index) if last[1] != selected_index else ():
                 row = index - scroll_offset
                 if 0 <= row < len(visible):
-                    self._menu_row(40 + 15 * row, visible[row], index == selected_index)
-            self._menu_bottom(40 + 15 * len(visible), selected_index, len(items))
+                    self._menu_row(top + pitch * row, visible[row], index == selected_index, large)
+            self._menu_bottom(top + pitch * len(visible), selected_index, len(items))
             if what[-1]:
                 self._draw_menu_bars()                     # only the '#' cells that changed
             return
         self._bar_cache = {}                               # as clear() would: the bars are drawn anew below
         self._bars_kind = None
-        self._band(0, 38)                                  # the header: '#' lines and the title
-        Lcd.setTextSize(self.fonts["MENU_ITEM"])
+        self._band(0, top - 2)                             # the header: '#' lines and the title
+        Lcd.setTextSize(size)
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
 
-        title = title[:34]
+        title = title[:19] if large else title[:34]
         title_x = max(0, (_SCREEN_W - _text_width(title)) // 2)          # centred in pixels, whatever the font
 
-        if self.bars is not None and cfg.get("BARS_MENU"):
+        if large:
+            Lcd.setTextSize(1)                             # the '#' lines stay small; the title is the big one
+            n, cell_w, x0 = _line_layout()
+            line = "#" * n
+            Lcd.drawString(line, x0, 0)
+            Lcd.drawString(line, x0, 28)
+            Lcd.setTextSize(2)
+            Lcd.drawString(title, title_x, 10)
+        elif what[-1]:
             Lcd.drawString(title, title_x, 12)
             self._draw_menu_bars()                       # the two '#' lines show battery and focus
             Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
@@ -339,8 +394,8 @@ class UIRenderer:
             Lcd.drawString(line, x0, 24)
 
         for row, item in enumerate(visible):
-            self._menu_row(40 + 15 * row, item, scroll_offset + row == selected_index)
-        self._menu_bottom(40 + 15 * len(visible), selected_index, len(items))
+            self._menu_row(top + pitch * row, item, scroll_offset + row == selected_index, large)
+        self._menu_bottom(top + pitch * len(visible), selected_index, len(items))
 
     def render_keypad_mode_indicator(self, keypad=None):
         """Draws the keyboard mode indicator in the top-right corner.
@@ -379,6 +434,7 @@ class UIRenderer:
         Lcd.drawString(text, x, y)
 
     def render_input_prompt(self, prompt, buffer_text, keypad=None, cursor_pos=None):
+        box = self.text_box("prompt")
         self.clear()
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
         Lcd.setTextSize(self.fonts["MENU_ITEM"])
@@ -396,20 +452,26 @@ class UIRenderer:
         disp_text = buffer_text[:cursor_pos] + "_" + buffer_text[cursor_pos:]
         lines = disp_text.split("\n")
         
+        if box.px:
+            Lcd.setTextSize(box.size)
         line_y = 32
+        limit = 92 if not box.px else 28 + 4 + box.rows * box.row_h - 1
         for line in lines:
-            if line_y > 92:
+            if line_y > limit:
                 break
-            for a, b in wrap_line(line, VIEW_WIDTH):
-                if line_y > 92:
+            for a, b in (wrap_line(line, box.px, box.charw) if box.px else wrap_line(line, VIEW_WIDTH)):
+                if line_y > limit:
                     break
                 Lcd.drawString(line[a:b], 10, line_y)
-                line_y += 14
+                line_y += box.row_h
 
+        if box.px:
+            Lcd.setTextSize(self.fonts["MENU_ITEM"])
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
         Lcd.drawString(_("[CTRL+S] Save | [ESC] Exit"), 5, 112)
 
     def render_view_item(self, title, content, scroll_offset=0):
+        box = self.text_box("viewer")
         self.clear()
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
         Lcd.setTextSize(self.fonts["MENU_ITEM"])
@@ -418,14 +480,18 @@ class UIRenderer:
         Lcd.drawString(f"== {title_disp} ==", 5, 5)
         Lcd.drawRect(5, 23, 230, 85, self.theme["FG"])
         
-        all_lines = view_rows(content)
+        all_lines = view_rows(content, box)
                 
-        visible_lines = all_lines[scroll_offset:scroll_offset + 5]
+        visible_lines = all_lines[scroll_offset:scroll_offset + box.rows]
         
+        if box.px:
+            Lcd.setTextSize(box.size)
         y = 28
         for line in visible_lines:
             Lcd.drawString(line, 10, y)
-            y += 14
+            y += box.row_h
+        if box.px:
+            Lcd.setTextSize(self.fonts["MENU_ITEM"])
 
         fx = cfg.get("VIEW_FOOTER_OFFSET_X")
         fy = cfg.get("VIEW_FOOTER_OFFSET_Y")

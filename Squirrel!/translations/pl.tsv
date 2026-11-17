@@ -660,3 +660,7 @@ auto = a click on every beat	auto = klik na każde uderzenie
 tone: a short beep; click: a dry\nclick, like a clock's (S on the\nmetronome's screen)	ton: krótki pisk; klik: suche\ncyknięcie, jak w zegarze (S na\nekranie metronomu)
 light: sleeps while dimmed. The USB\nconsole drops; after a sound the\nspeaker ticks faintly (by the ear)	light: śpi przy wygaszonym ekranie.\nKonsola USB znika; po dźwięku głośnik\ncicho cyka (słychać przy uchu)
 Hidden	Ukryte
+G0 hold (ms)	Przytrz. G0 (ms)
+Hold G0 this long to start the\nrecorder; 0 = a tap is enough	Przytrzymaj G0 tak długo, by włączyć\nnagrywanie; 0 = wystarczy dotknięcie
+Large text	Duży tekst
+Lists, notes and editors in large\nletters (fewer rows on the screen)	Listy, notatki i edytory dużą\nczcionką (mniej wierszy na ekranie)

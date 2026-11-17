@@ -24,9 +24,17 @@ class ButtonPoller:
         # Start from the real state: a button already held at start-up is not a press.
         self._raw = self._down = (self._pin.value() == 0)
         self._since = self._polled = time.ticks_ms()
+        self.hold_ms = 0
+        self._fired = self._down        # a button held at start-up never fires
+        self._touched = False
+
+    def touched(self):
+        """True once after the button went down (a debounced press), whether or not it was held long enough to count.  Call after pressed()."""
+        t, self._touched = self._touched, False
+        return t
 
     def pressed(self):
-        """True once per physical press.  Call every main-loop iteration."""
+        """True once per physical press (once it has been held for hold_ms, if that is set).  Call every main-loop iteration."""
         now = time.ticks_ms()
         gap = time.ticks_diff(now, self._polled) > _GAP_MS
         self._polled = now
@@ -39,5 +47,14 @@ class ButtonPoller:
             return False
         if raw != self._down and time.ticks_diff(now, self._since) >= self._debounce:
             self._down = raw                 # level has been stable long enough
-            return raw                       # only the press counts, not the release
+            self._fired = not raw            # a new press has not fired yet; a release has nothing left to fire
+            if raw:
+                self._touched = True
+                if not self.hold_ms:
+                    self._fired = True
+                    return True              # only the press counts, not the release
+            return False
+        if self._down and not self._fired and time.ticks_diff(now, self._since) >= self.hold_ms:
+            self._fired = True               # held long enough
+            return True
         return False

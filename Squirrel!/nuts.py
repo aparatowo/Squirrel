@@ -125,6 +125,7 @@ TIME_UTC_OFFSET_MIN = 60        # standard time offset from UTC (Poland: +60)
 TIME_EU_DST         = True      # European summer time
 
 AUDIO_MIC_MAGNIFICATION = 128   # microphone gain; 0 = leave the firmware default
+QUICK_HOLD_MS = 500            # G0 (the quick recorder) must be held this long; 0 = a tap starts it
 
 WIFI_SSID     = ""              # fallback network, used when UIFlow has none saved
 WIFI_PASSWORD = ""
@@ -162,6 +163,7 @@ WIFI_PROFILES_FILE = BASE_DIR + "/wifi.json"    # the WiFi networks saved from S
 KEYBOARD_LAYOUT = "pl"          # ALT + letter types an accented one: "pl" (ALT+a = ą), "de" (ALT+a = ä), "en" (off)
 LANGUAGE = "en"                 # the user interface: "en", "pl", "fr", "de" (i18n.py; Personalize -> Display -> Language)
 FONT_ENABLED = False            # draw with the .vlw font (Polish letters).  Switch it on from Settings -> Experimental -> Font test
+LARGE_TEXT = False              # lists, notes, the viewer and the editors in large letters (size 2: fewer rows, easier to read)
 # The font is read by the firmware as a FILE, so it cannot be frozen like a module.  build_firmware.py puts it into the
 # image's system file system instead (/system/common/font/, written by every flash, so it is always the font of the
 # build).  The other places are only a fallback for a firmware without it (a font uploaded by hand).  The first found wins.

@@ -129,6 +129,7 @@ class SquirrelApp:
             log(f"[BTN] unavailable: {e}")
             self.buttons = {}
         self._button_list = tuple(self.buttons.items())     # the main loop goes through this on every pass
+        self._apply_button_hold()
         # The font with the Polish letters, if the user has accepted it (Settings -> Experimental -> Font test).
         # Holding the quick button (G0) while the device starts skips it: the way out if a font ever misbehaves.
         held = bool(getattr(self.buttons.get("quick"), "held_at_start", False))
@@ -454,7 +455,15 @@ class SquirrelApp:
         log(f"[BTN0] quick recorder from {where} (pin {level})")
         self.set_screen("RECORD", autostart=True, return_to=target)
 
+    def _apply_button_hold(self):
+        """G0 starts the quick recorder only when held for QUICK_HOLD_MS (the microphone must not start by a brush or a stray contact)."""
+        for button in self.buttons.values():
+            if hasattr(button, "hold_ms"):
+                button.hold_ms = cfg.get("QUICK_HOLD_MS")
+
     def _on_config_changed(self, key, value):
+        if key == "QUICK_HOLD_MS":
+            self._apply_button_hold()
         self._config_changed = True         # the main loop redraws the screen once
 
     def _apply_screen_input_mode(self):
@@ -559,13 +568,15 @@ class SquirrelApp:
             self._render_active()      # colours / offsets may have changed
         self._tick_bars()
         for role, button in self._button_list:
-            if button.pressed():
+            fired = button.pressed()                        # (G0: only once held for QUICK_HOLD_MS)
+            touched = getattr(button, "touched", None)
+            if fired or (touched is not None and touched()):
                 self._button_woke = self.dimmer.dimmed      # for the log line of _on_quick_button
-                self.dimmer.wake()     # a button lights the screen up AND acts (G0: the quick-recorder button)
+                self.dimmer.wake()     # a button lights the screen up (at the touch) AND acts (G0: the quick-recorder button)
                 if self.deep_sleep is not None:
                     self.deep_sleep.user_active()
-                if self.overlay is None:
-                    self._on_button(role)
+            if fired and self.overlay is None:
+                self._on_button(role)
         t1 = time.ticks_ms()
 
         # get_pressed_action returns (action, modifier_changed).

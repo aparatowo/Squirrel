@@ -80,6 +80,19 @@ class Display:
                 pass
         return self._lcd.drawString(text, x, y, *rest)
 
+    def text_width(self, text, size=None):
+        """Width of `text` in pixels, in the current text size or in `size` (which becomes the current one): measured by the display,
+        so it is right for the built-in 6 px font and for the proportional .vlw font alike; 6 px a character if the display cannot say."""
+        try:
+            if size is not None:
+                self._lcd.setTextSize(size)
+            w = self._lcd.textWidth(text)
+            if w > 0 or not text:
+                return w
+        except Exception:
+            pass
+        return 6 * (size or 1) * len(text)
+
     def __getattr__(self, name):                      # anything not defined above is the real display's
         return getattr(self._lcd, name)
 

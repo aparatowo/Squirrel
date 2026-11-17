@@ -660,3 +660,7 @@ auto = a click on every beat	auto = un clic à chaque battement
 tone: a short beep; click: a dry\nclick, like a clock's (S on the\nmetronome's screen)	bip : un bip court ; clic : un clic\nsec, comme une horloge (S sur\nl'écran du métronome)
 light: sleeps while dimmed. The USB\nconsole drops; after a sound the\nspeaker ticks faintly (by the ear)	light : dort écran atténué. La\nconsole USB se coupe ; après un son,\nle haut-parleur fait un léger tic
 Hidden	Masqué
+G0 hold (ms)	Appui G0 (ms)
+Hold G0 this long to start the\nrecorder; 0 = a tap is enough	Maintenez G0 aussi longtemps pour\nenregistrer; 0 = un appui suffit
+Large text	Texte agrandi
+Lists, notes and editors in large\nletters (fewer rows on the screen)	Listes, notes et éditeurs en grand\n(moins de lignes à l'écran)

@@ -11,7 +11,7 @@ How to get around Squirrel! with the Cardputer's keys and the watch's touch scre
 | UP / DOWN | swipe up / down | move in a list, scroll a text |
 | ENTER (or RIGHT) | tap | open, choose, confirm |
 | ESC (or LEFT) | swipe right, a tap on the title, the side button | back |
-| G0 | — | quick voice recorder: from the clock and the menus it starts at once; G0 again saves |
+| G0 (held 0.5 s) | — | quick voice recorder: from the clock and the menus it starts once G0 has been held for half a second (setting *G0 hold*); held again it saves |
 | DEL three times | — | delete the note, To-Do or recording on screen (the first DEL shows a warning; ESC cancels) |
 
 **DEL** is FN + Backspace. **CTRL, OPT, Aa, ALT, FN** are keys of their own on the clock face; elsewhere they work

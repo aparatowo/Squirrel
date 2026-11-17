@@ -7,29 +7,66 @@
 # The cursor is (line, col) with 0 <= col <= len(line); col == len(line) is "after the last character".
 
 
-def wrap_line(text, width):
-    """[(start, end)] pieces of one line, each at most `width` long, broken after a space where there is one."""
+def wrap_line(text, width, charw=None):
+    """[(start, end)] pieces of one line, each at most `width` long, broken after a space where there is one.
+    width counts characters; with `charw` (a function: character -> its width in pixels) width is in pixels."""
     n = len(text)
-    if n <= width:
-        return [(0, n)]
+    if charw is None:
+        if n <= width:
+            return [(0, n)]
+        rows, start = [], 0
+        while n - start > width:
+            end = start + width
+            cut = text.rfind(" ", start + 1, end)          # a space inside the row, but not its first character
+            if cut > start:
+                end = cut + 1
+            rows.append((start, end))
+            start = end
+        rows.append((start, n))
+        return rows
     rows, start = [], 0
-    while n - start > width:
-        end = start + width
-        cut = text.rfind(" ", start + 1, end)          # a space inside the row, but not its first character
-        if cut > start:
-            end = cut + 1
+    while start < n:
+        end, used = start, 0
+        while end < n:
+            w = charw(text[end])
+            if used + w > width and end > start:
+                break
+            used += w
+            end += 1
+        if end < n:
+            cut = text.rfind(" ", start + 1, end)
+            if cut > start:
+                end = cut + 1
         rows.append((start, end))
         start = end
-    rows.append((start, n))
-    return rows
+    return rows or [(0, 0)]
 
 
-def layout(lines, width):
+def layout(lines, width, charw=None):
     rows = []
     for index, text in enumerate(lines):
-        for start, end in wrap_line(text, width):
+        for start, end in wrap_line(text, width, charw):
             rows.append((index, start, end))
     return rows
+
+
+class TextBox:
+    """The geometry of a box of text: how the lines wrap, how many rows show, how tall a row is, where a character is.
+    Normal text wraps at `cols` characters; large text (`px` = the width in pixels) by the real width of the characters."""
+
+    def __init__(self, size, cols, rows, row_h, charw, px=None):
+        self.size, self.cols, self.rows, self.row_h, self.charw, self.px = size, cols, rows, row_h, charw, px
+
+    def layout(self, lines):
+        return layout(lines, self.px, self.charw) if self.px else layout(lines, self.cols)
+
+    def x_of(self, text):
+        """Pixels from the start of a row to the end of `text` (where the cursor stands after it)."""
+        return sum(self.charw(c) for c in text)
+
+    def underline_dy(self):
+        """Where the cursor bar goes, below the top of a row: under the character."""
+        return self.size * 8 + 2
 
 
 def locate(rows, line, col):
