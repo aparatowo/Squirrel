@@ -31,6 +31,8 @@ CHUNK_BYTES = 8000   # 0.5s × 8000Hz × 2 bytes/sample × 1 channel
 _WAV_HEADER_BYTES = 44
 _PB_BUFFERS = 3          # rotating playback buffers (one is always safe to refill)
 _PB_LOOKAHEAD = 2        # chunks queued ahead of the one that is playing
+_PB_CHANNEL = 0          # ONE fixed speaker channel for the stream: with the default (-1) every chunk takes another free channel and the speaker MIXES
+                         # channels, so chunks queued ahead played on top of the current one instead of after it (measured on the device)
 _PB_END_GRACE_MS = 1500  # give up waiting for isPlaying() to drop after the last chunk
 _BEEP_CACHE_BYTES = 1024 # a signal's PCM up to this size stays cached; a bigger one is freed after it played ...
 _BEEP_KEEP_MS = 500      # ... this long after its end
@@ -536,7 +538,7 @@ class AudioManager:
                     buf[n:] = bytes(CHUNK_BYTES - n)     # pad the last chunk with silence
                 self._pb_pending = idx
             try:
-                ok = self._Speaker.playRaw(buf, self._pb_rate)
+                ok = self._Speaker.playRaw(buf, self._pb_rate, False, 1, _PB_CHANNEL)
             except Exception as e:
                 log(f"[AUDIO] playRaw failed: {e}")
                 self._pb_finish()
