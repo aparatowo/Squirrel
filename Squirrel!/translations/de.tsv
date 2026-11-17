@@ -664,3 +664,12 @@ G0 hold (ms)	G0 halten (ms)
 Hold G0 this long to start the\nrecorder; 0 = a tap is enough	G0 so lange halten, um die Aufnahme\nzu starten; 0 = Antippen genügt
 Large text	Große Schrift
 Lists, notes and editors in large\nletters (fewer rows on the screen)	Listen, Notizen und Editoren in\ngroßer Schrift (weniger Zeilen)
+A take stops by itself after this\nlong. 0 = no limit	Eine Aufnahme endet nach dieser Zeit.\n0 = unbegrenzt
+Max recording (s)	Max. Aufnahme (s)
+Playback boost	Wiedergabe-Boost
+Silent - not saved	Stille - nicht gespeichert
+Time limit reached - saved	Zeitlimit - gespeichert
+auto: quiet recordings made louder;\nx2 x4 x8: a fixed gain	auto: leise Aufnahmen lauter;\nx2 x4 x8: fester Wert
+x2	x2
+x4	x4
+x8	x8

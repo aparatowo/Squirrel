@@ -664,3 +664,12 @@ G0 hold (ms)	Appui G0 (ms)
 Hold G0 this long to start the\nrecorder; 0 = a tap is enough	Maintenez G0 aussi longtemps pour\nenregistrer; 0 = un appui suffit
 Large text	Texte agrandi
 Lists, notes and editors in large\nletters (fewer rows on the screen)	Listes, notes et éditeurs en grand\n(moins de lignes à l'écran)
+A take stops by itself after this\nlong. 0 = no limit	Une prise s'arrête seule après ce\ntemps. 0 = sans limite
+Max recording (s)	Prise max (s)
+Playback boost	Amplif. lecture
+Silent - not saved	Silence - non gardé
+Time limit reached - saved	Limite atteinte - gardé
+auto: quiet recordings made louder;\nx2 x4 x8: a fixed gain	auto: prises faibles amplifiées;\nx2 x4 x8: gain fixe
+x2	x2
+x4	x4
+x8	x8

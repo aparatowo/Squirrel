@@ -664,3 +664,12 @@ G0 hold (ms)	Przytrz. G0 (ms)
 Hold G0 this long to start the\nrecorder; 0 = a tap is enough	Przytrzymaj G0 tak długo, by włączyć\nnagrywanie; 0 = wystarczy dotknięcie
 Large text	Duży tekst
 Lists, notes and editors in large\nletters (fewer rows on the screen)	Listy, notatki i edytory dużą\nczcionką (mniej wierszy na ekranie)
+A take stops by itself after this\nlong. 0 = no limit	Nagranie kończy się samo po czasie.\n0 = bez limitu
+Max recording (s)	Maks. nagranie (s)
+Playback boost	Wzmocnienie odtw.
+Silent - not saved	Cisza - nie zapisano
+Time limit reached - saved	Limit czasu - zapisano
+auto: quiet recordings made louder;\nx2 x4 x8: a fixed gain	auto: ciche nagrania głośniejsze;\nx2 x4 x8: stałe wzmocnienie
+x2	x2
+x4	x4
+x8	x8

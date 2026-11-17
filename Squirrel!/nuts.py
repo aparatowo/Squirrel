@@ -107,7 +107,10 @@ AUDIO_SAMPLE_RATE = 16000   # Hz — good balance of quality vs file size
 AUDIO_BITS        = 16      # bits per sample
 AUDIO_STEREO      = False   # mono (SPM1423 is mono)
 AUDIO_DEFAULT_VOL = 70      # default playback volume (0-100)
+AUDIO_PLAY_BOOST = "auto"    # voice notes: "off", "auto" (a quiet recording is brought up to a good level), "x2" "x4" "x8" (a fixed gain)
 RECORD_MIN_MS     = 1000    # a voice note shorter than this is not saved (the file is removed)
+RECORD_MAX_S       = 120     # a take stops by itself after this long (a recording nobody stopped); 0 = no limit
+RECORD_SILENT_PEAK = 300     # a take whose loudest sample is below this (of 32767) is silence: not saved; 0 = keep everything
 
 # -----------------------------------------------------------------------------
 # DEFAULTS OF USER SETTINGS ADDED WITH THE CONFIG FILE (see appconfig_schema.py)
