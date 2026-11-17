@@ -45,6 +45,19 @@ Kod jest potrzebny tylko raz. Urządzenie niesparowane niczego nie dostaje i nic
 
 <img src="../../../shots/cardputer/pl/quick-sync.png" width="360">
 
+## Dwa Cardputery
+
+Oba mogą tworzyć i edytować **To-Do, notatki i myśli z Mind dump**: **wygrywa późniejsza edycja**, po którejkolwiek stronie, a usunięcie trafia na drugie
+urządzenie, chyba że rekord zmieniono po jego usunięciu. Pierwszy Cardputer (ten, którego używasz jako szefa) synchronizuje drugi jak zegarek, ale w obie strony:
+
+1. Na drugim Cardputerze: *Settings → Bluetooth → Be visible*.
+2. Na szefie: *Settings → Bluetooth → Add device*, wybierz go, wpisz 6 cyfr, które pokazuje.
+3. Synchronizuj jak zwykle (**Aa** na zegarze). Wszystko, co jest po jednej stronie, pojawia się po drugiej.
+
+Osobno zostają: rutyny (pisze je szef), **notatki głosowe** i dziennik sukcesów (każde urządzenie ma swoje). Ponieważ „późniejsza” wynika z zegarów, ustaw
+najpierw na obu Cardputerach właściwy czas (*Settings → Time and date → Time from WiFi*; synchronizacja kopiuje też lepszy zegar na drugie urządzenie).
+Drugi Cardputer musi być widoczny podczas synchronizacji: nie budzi się sam jak zegarek.
+
 ## Statystyki każdego urządzenia
 
 Cardputer trzyma statystyki, które zgłosiło każde urządzenie: w *Skup się → Statystyki* LEFT / RIGHT pokazuje to

@@ -13,13 +13,13 @@
     TODO: BASE(0x0005), STATS: BASE(0x0006), STATUS: BASE(0x0007), CONTROL: BASE(0x0008), NOTES: BASE(0x0009),
     EVENTS: BASE(0x000a),
   };
-  const SET = { INFO: 0x01, SETTINGS: 0x03, ROUTINES: 0x04, TODO: 0x05, STATS: 0x06, NOTES: 0x09, EVENTS: 0x0a };
+  const SET = { INFO: 0x01, SETTINGS: 0x03, ROUTINES: 0x04, TODO: 0x05, STATS: 0x06, NOTES: 0x09, EVENTS: 0x0a, MIND: 0x0c };
   const CMD = { LIST: 0x01, GET: 0x02, PUT: 0x03, DELETE: 0x04,
     AUTH_HELLO: 0x05, AUTH_CONFIRM: 0x06, AUTH_CHALLENGE: 0x07, AUTH_PROVE: 0x08 };
   const ANS = { DATA: 0x10, ACK: 0x11, ERR: 0x12 };
   const ERR = { NOT_AUTH: 6, BAD_CODE: 7 };
   const KINDS = ["", "cardputer", "twatch", "nuts", "web"];
-  const CAPS = ["rtc", "todo", "routines", "stats", "pomodoro", "breathing", "cuckoo", "steps", "hub", "notes"];
+  const CAPS = ["rtc", "todo", "routines", "stats", "pomodoro", "breathing", "cuckoo", "steps", "hub", "notes", "mind", "peer"];
   const SOURCES = ["soft", "manual", "rtc", "ntp", "peer"];
   const STAT_KINDS = ["routines", "todos", "focus_min", "steps"];
   const EVENT_RESULTS = ["done", "skip", "missed"];

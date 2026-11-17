@@ -40,11 +40,14 @@ SET_TODO = 0x05
 SET_STATS = 0x06
 SET_NOTES = 0x09
 SET_EVENTS = 0x0A       # the routine log a node reports to the head
+SET_MIND = 0x0C         # Mind dump thoughts: records like notes (peers sync them both ways, see ble/central.py _sync_set_peer)
 SET_PROPOSALS = 0x0B    # reserved: content edits made on a node, for the head to decide on (a later step)
 
 # INFO
 KINDS = ("", "cardputer", "twatch", "nuts", "web")
-CAPS = ("rtc", "todo", "routines", "stats", "pomodoro", "breathing", "cuckoo", "steps", "hub", "notes")
+CAPS = ("rtc", "todo", "routines", "stats", "pomodoro", "breathing", "cuckoo", "steps", "hub", "notes", "mind", "peer")
+# "mind": has a Mind dump; "peer": a device that edits content itself (a Cardputer): the head syncs its To-Dos, notes and thoughts BOTH ways, the later
+# edit wins (deletions too), instead of taking the head as the only author
 
 # TIME
 SOURCES = ("soft", "manual", "rtc", "ntp", "peer")
@@ -357,9 +360,9 @@ def unpack_event(buf, pos=0):
     return {"r": rid, "at": at, "res": EVENT_RESULTS[res]}, pos + struct.calcsize(_EVENT)
 
 
-_PACK = {SET_ROUTINES: pack_routine, SET_TODO: pack_todo, SET_NOTES: pack_note, SET_STATS: pack_stat,
+_PACK = {SET_ROUTINES: pack_routine, SET_TODO: pack_todo, SET_NOTES: pack_note, SET_MIND: pack_note, SET_STATS: pack_stat,
          SET_EVENTS: pack_event}
-_UNPACK = {SET_ROUTINES: unpack_routine, SET_TODO: unpack_todo, SET_NOTES: unpack_note, SET_STATS: unpack_stat,
+_UNPACK = {SET_ROUTINES: unpack_routine, SET_TODO: unpack_todo, SET_NOTES: unpack_note, SET_MIND: unpack_note, SET_STATS: unpack_stat,
            SET_EVENTS: unpack_event}
 _INLINE = (SET_STATS, SET_EVENTS)       # sets without ids: LIST answers with the records themselves
 

@@ -71,3 +71,21 @@ def next_id(records, slot=HEAD_SLOT):
     if counter >= 1 << COUNTER_BITS:
         raise ValueError("no ids left in slot %d" % slot)
     return slot << COUNTER_BITS | counter
+
+
+def merge_peer(a, b, state_key):
+    """Two live copies of one record on devices that BOTH edit (two Cardputers): the later edit ("e") gives the content - a tie goes to `a`, the head's
+    copy - and the later state ("c") gives the state (a routine's / To-Do's tick); a checklist's items follow the winner's text, each with the later of
+    the two ticks.  state_key None: a note / a thought (content only).  -> the record both devices should hold."""
+    w, l = (b, a) if b.get("e", 0) > a.get("e", 0) else (a, b)
+    r = dict(w)
+    if state_key is None:
+        return r
+    later = l if l.get("c", 0) > w.get("c", 0) else w
+    r[state_key] = later[state_key]
+    r["c"] = later.get("c", 0)
+    items = w.get("items")
+    if items:
+        theirs = {i["t"]: i for i in (l.get("items") or [])}
+        r["items"] = [theirs[i["t"]] if i["t"] in theirs and theirs[i["t"]].get("c", 0) > i.get("c", 0) else i for i in items]
+    return r

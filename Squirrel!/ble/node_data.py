@@ -45,7 +45,7 @@ class NodeData:
                 r["id"] = renumber(r["id"])
             self.routines.slot = slot
             self.routines.save()
-            for folder in ("todo", "notes"):
+            for folder in ("todo", "notes", "mind"):
                 meta = self.storage.meta(folder)
                 for stem in self.storage.stems(folder):
                     entry = meta.get(stem)
@@ -116,13 +116,19 @@ class NodeData:
         return applied, refused
 
     # ------------------------------------------------------------------------------------------- data sets
-    def records(self, which, since=0):
+    _FOLDERS = {P.SET_TODO: "todo", P.SET_NOTES: "notes", P.SET_MIND: "mind"}
+
+    def records(self, which, since=0, tombs=True):
+        """The records of a set.  To-Dos, notes and thoughts are followed by a tombstone ({"id", "e": the time it was deleted, "del": True}) for each one
+        deleted here and not forgotten yet - the other device learns of the deletion from it (tombs=False: the live records only)."""
         if which == P.SET_ROUTINES:
             return [dict(r) for r in self.routines.items]
         if which == P.SET_TODO:
-            return self._todos()
+            return self._todos() + (self._tombs("todo") if tombs else [])
         if which == P.SET_NOTES:
-            return self._notes()
+            return self._folder_records("notes") + (self._tombs("notes") if tombs else [])
+        if which == P.SET_MIND:
+            return self._folder_records("mind") + (self._tombs("mind") if tombs else [])
         if which == P.SET_STATS:
             return self._stats()
         if which == P.SET_EVENTS:
@@ -136,6 +142,9 @@ class NodeData:
         return None
 
     def put(self, which, r):
+        if r.get("del"):                                    # a tombstone: the record is deleted (at the time the other device deleted it)
+            self.delete_at(which, r["id"], r["e"])
+            return
         if which == P.SET_ROUTINES:
             items = self.routines.items
             for n, old in enumerate(items):
@@ -149,8 +158,17 @@ class NodeData:
             self._put_file("todo", r, todo=True)
         elif which == P.SET_NOTES:
             self._put_file("notes", r, todo=False)
+        elif which == P.SET_MIND:
+            self._put_file("mind", r, todo=False)
         else:
             raise ValueError(P.ERR_UNKNOWN_SET)
+
+    def delete_at(self, which, rid, at):
+        """Delete a record because the other device deleted it at the time `at`: the tombstone keeps that time (the same on both devices)."""
+        self.delete(which, rid)
+        meta = self.storage.meta(self._FOLDERS[which]) if which in self._FOLDERS else None
+        if meta is not None:
+            meta.tomb(rid, at)
 
     def delete(self, which, rid):
         """-> False when there is no such record."""
@@ -161,8 +179,8 @@ class NodeData:
                 return False
             self.routines.save()
             return True
-        if which in (P.SET_TODO, P.SET_NOTES):
-            folder = "todo" if which == P.SET_TODO else "notes"
+        if which in self._FOLDERS:
+            folder = self._FOLDERS[which]
             stem = self.storage.meta(folder).stem_of(rid)
             if stem is None:
                 return False
@@ -199,13 +217,18 @@ class NodeData:
             out.append(r)
         return out
 
-    def _notes(self):
-        stems = self.storage.stems("notes")
-        meta = self.storage.meta("notes")
+    def _tombs(self, folder):
+        meta = self.storage.meta(folder)
+        return [{"id": rid, "e": at, "del": True} for rid, at in sorted(meta.tombs().items())] if meta is not None else []
+
+    def _folder_records(self, folder):
+        """The notes (or thoughts): {"id", "t", "e"} per file."""
+        stems = self.storage.stems(folder)
+        meta = self.storage.meta(folder)
         ids = meta.ids(stems, self._info["slot"])
         out = []
         for stem in stems:
-            text = self._read("notes", stem)
+            text = self._read(folder, stem)
             if text is not None:
                 out.append({"id": ids[stem], "t": text, "e": meta.get(stem).get("e", 0)})
         return out
@@ -270,11 +293,11 @@ def caps_of_port():
     from features import has, hardware
     caps = ["routines", "todo", "stats", "pomodoro", "breathing", "cuckoo"]
     if has("notes"):
-        caps.append("notes")                       # a device without notes (the watch, by choice) is not sent them
+        caps += ["notes", "mind"]                  # a device without notes (the watch, by choice) is not sent them
     if hardware("clock.alarm") or has("deep_sleep"):
         caps.append("rtc")
     if has("ble_hub"):
-        caps.append("hub")
+        caps += ["hub", "peer"]                    # a device that edits content itself: its To-Dos, notes and thoughts are synced both ways
     return caps
 
 

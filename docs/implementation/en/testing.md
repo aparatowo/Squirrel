@@ -18,6 +18,7 @@ python3 -m unittest tools/tests/test_i18n.py         # (any of them also runs th
 | `test_ble_node.py`, `test_ble_head.py` | a whole boss ↔ node sync over the fake radio (`tools/sim/fakes/bluetooth.py` links two radios "over the air"), pairing included |
 | `test_ble_auto.py` | automatic sync: slots on the clock, the node as an alarm source, skipping a busy radio |
 | `test_web_protocol.py` | the Web Bluetooth page's JavaScript codec gives the same bytes as `ble/protocol.py` (needs `node`) |
+| `test_ble_peers.py` | two Cardputers (head + a `peer` node) over the fake radios: To-Dos, notes and thoughts both ways, the later edit wins, tombstones (a deletion against an older / a later edit), ids not reused, checklist ticks merged, and a watch-like node keeping the old head-is-author rule |
 | `test_checklist.py`, `test_routines.py` | checklists (`>` lines, ticks kept apart), routines and their days |
 | `test_cardputer_hw.py`, `test_hourglass_bars.py`, `test_battery.py`, `test_focus_wins.py` | the first Cardputer's key matrix and the DS3231 against fakes; the hourglass and the clock's time bars; `test_battery.py`: charging guessed from the voltage, the low-battery warnings, the LED's glow; `test_focus_wins.py`: focus time taken back, the success journal, the watch's double / triple tap |
 | `test_appconfig.py` | `config.txt`: reading, writing, comments, defaults changed by a newer version |

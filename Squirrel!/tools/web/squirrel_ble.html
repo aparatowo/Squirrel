@@ -173,7 +173,7 @@ function stopKeepalive() { if (keepalive) clearInterval(keepalive); keepalive = 
 async function records(which) {
   const { entries } = P.unpackList(which, await ask(P.CMD.LIST, which));
   const out = [];
-  for (const e of entries) out.push(P.unpackRecord(which, await ask(P.CMD.GET, which, e.id)));
+  for (const e of entries) if (!e.del) out.push(P.unpackRecord(which, await ask(P.CMD.GET, which, e.id)));        // (a deleted record's tombstone is not shown)
   return out;
 }
 const put = (which, r) => ask(P.CMD.PUT, which, r.id, P.packRecord(which, r));
