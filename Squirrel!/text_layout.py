@@ -54,8 +54,9 @@ class TextBox:
     """The geometry of a box of text: how the lines wrap, how many rows show, how tall a row is, where a character is.
     Normal text wraps at `cols` characters; large text (`px` = the width in pixels) by the real width of the characters."""
 
-    def __init__(self, size, cols, rows, row_h, charw, px=None):
+    def __init__(self, size, cols, rows, row_h, charw, px=None, underline=None):
         self.size, self.cols, self.rows, self.row_h, self.charw, self.px = size, cols, rows, row_h, charw, px
+        self.underline = underline if underline is not None else int(size * 8 + 2)
 
     def layout(self, lines):
         return layout(lines, self.px, self.charw) if self.px else layout(lines, self.cols)
@@ -66,7 +67,7 @@ class TextBox:
 
     def underline_dy(self):
         """Where the cursor bar goes, below the top of a row: under the character."""
-        return self.size * 8 + 2
+        return self.underline
 
 
 def locate(rows, line, col):

@@ -25,7 +25,7 @@ class _Lcd:
         return len(text) * 6 * self._size
 
     def fontHeight(self, *a):
-        return 8 * self._size
+        return int(13 * self._size)                       # the .vlw font: 13 px at size 1 (measured on the device)
 
     def width(self):
         return 240

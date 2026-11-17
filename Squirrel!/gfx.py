@@ -93,6 +93,19 @@ class Display:
             pass
         return 6 * (size or 1) * len(text)
 
+    def text_height(self, size=None):
+        """Height of a line of text in pixels at the current text size or at `size` (which becomes the current one): the font's own height, so rows
+        placed this far apart do not paint over the descenders of the row above.  8 px a size if the display cannot say."""
+        try:
+            if size is not None:
+                self._lcd.setTextSize(size)
+            h = self._lcd.fontHeight()
+            if h > 0:
+                return h
+        except Exception:
+            pass
+        return int(8 * (size or 1))
+
     def __getattr__(self, name):                      # anything not defined above is the real display's
         return getattr(self._lcd, name)
 
