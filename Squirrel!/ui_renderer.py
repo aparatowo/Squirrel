@@ -7,6 +7,8 @@ from text_layout import wrap_line, TextBox
 VIEW_WIDTH = 26                 # characters in a row of the viewer's box (the font is wider than 6 px)
 
 
+HEAD_BOTTOM, HEAD_BOTTOM_LARGE = 24, 29       # where the lower '#' line of a menu header is (the title: y 12, or y 10 at the large size)
+LARGE_ROWS_TOP = 42             # the first row of a list at the large size (the header is taller)
 LARGE_SCALE = 1.5               # large text (setting LARGE_TEXT): the font 1.5 times as big (the .vlw font: 19 px high, 9 px wide; size 2 was far too big)
 
 # the text boxes: (characters per row, rows, row height, height of the room for rows, large: width of a row in pixels)
@@ -60,6 +62,7 @@ class UIRenderer:
         self.theme = THEME
         self.fonts = FONTS_THEME
         self.bars = None               # bars.StatusBars, set by the app
+        self._head_bottom = 24         # the y of the menu header's lower '#' line (large text: lower, below its bigger title)
         self._widths = {}              # text size -> {character: width in pixels}, see _charw
         self._bar_cache = {}           # what each bar currently shows on screen: only changes are redrawn
         self._bars_kind = None         # which bars the screen that was drawn last has: "clock" | "menu"
@@ -79,6 +82,25 @@ class UIRenderer:
     def large_text(self):
         """Lists, notes and editors in large letters (setting LARGE_TEXT)."""
         return bool(cfg.get("LARGE_TEXT"))
+
+    def _fit(self, text, max_px, size):
+        """`text` cut so that it is at most max_px wide at text size `size`."""
+        width = self._charw(size)
+        used = 0
+        for i, ch in enumerate(text):
+            used += width(ch)
+            if used > max_px:
+                return text[:i]
+        return text
+
+    def draw_header(self, text, x, y, y_large, max_px):
+        """The header line of a screen at (x, y) in the current text size; with LARGE_TEXT at the large size, higher up (y_large) and cut to max_px."""
+        if not self.large_text():
+            Lcd.drawString(text, x, y)
+            return
+        Lcd.setTextSize(LARGE_SCALE)
+        Lcd.drawString(self._fit(text, max_px, LARGE_SCALE), x, y_large)
+        Lcd.setTextSize(self.fonts["MENU_ITEM"])
 
     def large_row_h(self):
         """The distance between rows of large text: the font's height at that size and a pixel, so no row paints over the bottoms of the one above."""
@@ -206,10 +228,10 @@ class UIRenderer:
             Lcd.fillRect(x + a, y + row, b - a + 1, 1, self.theme["WARNING"])
 
     def _draw_menu_bars(self):
-        Lcd.setTextSize(1)
+        Lcd.setTextSize(1)                                 # (the cells are measured and drawn at size 1, whatever the title's size)
         n, cell_w, x0 = _line_layout()
         self._paint_line("T", self.bars.battery_cells(n), 0, cell_w, x0)
-        self._paint_line("B", self.bars.focus_cells(n), 24, cell_w, x0)
+        self._paint_line("B", self.bars.focus_cells(n), self._head_bottom, cell_w, x0)
         self._bars_kind = "menu"
 
     def forget_bars(self):
@@ -353,9 +375,9 @@ class UIRenderer:
         t = self.theme
         large = self.large_text()
         row_h = self.large_row_h() if large else 15
-        top = 40
+        top = LARGE_ROWS_TOP if large else 40
         if large:
-            max_visible = max(1, min(max_visible, (SCREEN_H - top - 12) // row_h))
+            max_visible = max(1, min(max_visible, (SCREEN_H - 13 - top) // row_h))
             scroll_offset = max(0, min(scroll_offset, selected_index))
             scroll_offset = max(scroll_offset, selected_index - max_visible + 1)
         size = LARGE_SCALE if large else self.fonts["MENU_ITEM"]
@@ -375,23 +397,40 @@ class UIRenderer:
             return
         self._bar_cache = {}                               # as clear() would: the bars are drawn anew below
         self._bars_kind = None
-        self._band(0, 38)                                  # the header: '#' lines and the title
-        Lcd.setTextSize(self.fonts["MENU_ITEM"])           # (the header is the same at every text size)
+        self._head_bottom = HEAD_BOTTOM_LARGE if large else HEAD_BOTTOM
+        self._band(0, top - 2)                             # the header: '#' lines and the title
+        Lcd.setTextSize(self.fonts["MENU_ITEM"])
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
 
         title = title[:34]
+        if large:                                          # the title at the large size, between the two '#' lines (which stay at size 1)
+            title = self._fit(title, _SCREEN_W - 6, LARGE_SCALE)
+            Lcd.setTextSize(LARGE_SCALE)
         title_x = max(0, (_SCREEN_W - _text_width(title)) // 2)          # centred in pixels, whatever the font
+        title_y = 10 if large else 12
+        if large:
+            Lcd.setTextSize(self.fonts["MENU_ITEM"])
 
         if what[-1]:
-            Lcd.drawString(title, title_x, 12)
-            self._draw_menu_bars()                       # the two '#' lines show battery and focus
-            Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
+            if large:
+                self._draw_menu_bars()                   # the two '#' lines show battery and focus
+                Lcd.setTextSize(LARGE_SCALE)
+                Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
+                Lcd.drawString(title, title_x, title_y)
+            else:
+                Lcd.drawString(title, title_x, title_y)
+                self._draw_menu_bars()
+                Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
         else:
             n, cell_w, x0 = _line_layout()               # '#' lines as wide as the screen
             line = "#" * n
             Lcd.drawString(line, x0, 0)
-            Lcd.drawString(title, title_x, 12)
-            Lcd.drawString(line, x0, 24)
+            if large:
+                Lcd.setTextSize(LARGE_SCALE)
+            Lcd.drawString(title, title_x, title_y)
+            if large:
+                Lcd.setTextSize(self.fonts["MENU_ITEM"])
+            Lcd.drawString(line, x0, self._head_bottom)
 
         if large:
             Lcd.setTextSize(size)
@@ -441,7 +480,7 @@ class UIRenderer:
         Lcd.setTextColor(self.theme["FG"], self.theme["BG"])
         Lcd.setTextSize(self.fonts["MENU_ITEM"])
         
-        Lcd.drawString(f"# {prompt[:20]}", 5, 10)
+        self.draw_header(f"# {prompt[:20]}", 5, 10, 6, 200)
 
         # the keyboard mode mark in the top right corner
         self.render_keypad_mode_indicator(keypad)
@@ -479,7 +518,7 @@ class UIRenderer:
         Lcd.setTextSize(self.fonts["MENU_ITEM"])
 
         title_disp = title[:24]
-        Lcd.drawString(f"== {title_disp} ==", 5, 5)
+        self.draw_header(f"== {title_disp} ==", 5, 5, 2, 225)
         Lcd.drawRect(5, 23, 230, 85, self.theme["FG"])
         
         all_lines = view_rows(content, box)

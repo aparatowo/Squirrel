@@ -74,7 +74,7 @@ class MindDumpScreen(BaseScreen):
         theme = renderer.theme
         Lcd.setTextSize(renderer.fonts["MENU_ITEM"])
         Lcd.setTextColor(theme["FG"], theme["BG"])
-        Lcd.drawString(_("Mind dump"), 5, 5)
+        renderer.draw_header(_("Mind dump"), 5, 5, 2, 205)
         renderer.render_keypad_mode_indicator(getattr(self.app, 'keypad', None))
         Lcd.drawRect(5, 22, 230, 88, theme["ACCENT"])
         box = renderer.text_box("editor")

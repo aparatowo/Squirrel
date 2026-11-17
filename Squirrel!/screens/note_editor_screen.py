@@ -222,7 +222,7 @@ class NoteEditorScreen(BaseScreen):
         Lcd.setTextSize(renderer.fonts["MENU_ITEM"])
 
         label = _("New") if self.file_index is None else _("Edit")
-        Lcd.drawString(f"{label}: {self._title()[:20]}", 5, 5)
+        renderer.draw_header(f"{label}: {self._title()[:20]}", 5, 5, 2, 205)
         renderer.render_keypad_mode_indicator(getattr(self.app, 'keypad', None))
         Lcd.drawRect(5, 22, 230, 88, theme["ACCENT"])
 
