@@ -3,7 +3,7 @@ import time
 from gfx import Lcd
 from appconfig import cfg
 from screens.base_screen import BaseScreen
-from text_layout import layout, locate, move_vertical, scroll_to
+from text_layout import locate, move_vertical, scroll_to
 from i18n import _
 
 COLS = 36        # characters per screen row: 36 * 6 px fills the box (the old 22-26 left a quarter of the screen empty)

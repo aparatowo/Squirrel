@@ -1,6 +1,5 @@
 # tools/tests/test_focus_wins.py - taking focus time back (focus_timer.py), the success journal (success_log.py) and the
 # watch's double / triple tap on the clock (screens/clock_screen.py) (CPython, from the folder with squirrel_app.py)
-import os
 import sys
 import tempfile
 import time

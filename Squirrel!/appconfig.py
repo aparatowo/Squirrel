@@ -28,8 +28,8 @@ from appconfig_schema import SETTINGS, help_of
 PREVIOUS_DEFAULTS = {
     "CLOCK_FOOTER_TEXT": ("no need to go nuts", "I'm just squirreling around"),   # 2.0: each port has its own
                                                                                     # (the watch: Squirrel! is watching)
-    "CLOCK_DATE_OFFSET_Y": (5,),        # 2.1: 7
-    "CLOCK_FOOTER_OFFSET_Y": (10,),     # 2.1: 3
+    "CLOCK_DATE_OFFSET_Y": (5,),        # 3.0: 7
+    "CLOCK_FOOTER_OFFSET_Y": (10,),     # 3.0: 3
 }
 
 _TRUE = ("true", "on", "yes", "1")
@@ -99,7 +99,7 @@ def _ensure_parent(path):
 # Settings renamed or replaced, read from an older config.txt: old key -> (new key, value text)
 _LEGACY = {
     "POWER_LIGHT_SLEEP": lambda v: ("POWER_SLEEP", "light" if v.strip().lower() == "true" else "off"),
-    # 2.1 in the making: LED_BATTERY was a switch for a weak glow (dropped), now the LED mode of the battery warnings
+    # 3.0 in the making: LED_BATTERY was a switch for a weak glow (dropped), now the LED mode of the battery warnings
     "LED_BATTERY": lambda v: ("LED_BATTERY", {"true": "double", "false": "off"}.get(v.strip().lower(), v)),
 }
 

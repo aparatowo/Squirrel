@@ -3,7 +3,7 @@
 *[English](../en/backlog.md) · [Polski](../pl/backlog.md) · Français · [Deutsch](../de/backlog.md)*
 
 Ce qu'on sait ne pas aller, ce qui n'est pas encore construit, et ce qui était prévu puis a été fait autrement. État de
-la version 2.0. Les utilisateurs voient la première partie comme les limites connues des
+la version 3.0. Les utilisateurs voient la première partie comme les limites connues des
 [notes de version](../../releases/README.md).
 
 ## Problèmes connus
@@ -80,6 +80,14 @@ du rétroéclairage, `gpio_hold` du rétroéclairage à 0), réinitialiser l'ES8
 les domaines d'alimentation. Outils : les lignes `[POWER] light sleep` et `[BTN0]` de `boot_log.txt`.
 
 ## Pas encore construit
+
+- **Son et jeux un à la fois :** pendant qu'Ambient, Nature ou un jeu a l'écran, les alarmes, l'horloge et le Bluetooth de Squirrel! attendent (`run_external`) ; la musique ne peut pas jouer derrière les autres écrans de Squirrel!. L'étape suivante est un service audio en arrière-plan (`ServiceManager`) que les écrans de Squirrel! laissent tourner ; le canal du haut-parleur devra alors être partagé avec les notes vocales et les signaux.
+- **Deux Cardputers sur du vrai matériel** : la synchronisation dans les deux sens des To-Do, des notes et des pensées du Mind dump ([bluetooth.md](bluetooth.md) §5a) est
+  testée sur PC (`tools/tests/test_ble_peers.py`, deux radios factices), pas encore entre deux appareils : appairage, puis modifications des deux côtés. Les notes vocales,
+  le journal des réussites et les routines ne sont pas synchronisés entre Cardputers (les routines restent celles du chef).
+- **La limite d'un enregistrement et une prise faible** : `RECORD_MAX_S` (120 s) et `RECORD_SILENT_PEAK` sont réglés d'après les enregistrements d'un seul appareil ; l'amplification
+  à la lecture (`AUDIO_PLAY_BOOST`, auto) remonte une prise faible, mais une prise faible *et* bruyante est remontée avec son bruit.
+
 
 - **Modifications sur un nœud** (un téléphone relié à la montre) : gardées comme propositions avec la version sur
   laquelle elles ont été faites ; le chef décide à la synchronisation suivante. Un `SYNC_MODE` *auto* / *ask* avec un

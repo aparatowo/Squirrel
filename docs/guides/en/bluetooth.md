@@ -54,7 +54,7 @@ the record was edited after it was deleted. The first Cardputer (the one you use
 3. Sync as usual (**Aa** on the clock). Everything that exists on one side appears on the other.
 
 What stays apart: routines (the boss writes them), **voice notes** and the success journal (each device keeps its own). Because "later" is read from the
-clocks, give both Cardputers the right time first (*Settings → Time and date → Time from WiFi*; a sync also copies the better clock to the other device).
+clocks, give both Cardputers the right time first (*Settings → Time and date*; a sync also copies the better clock to the other device).
 The second Cardputer must be visible during a sync; it does not wake up by itself like a watch.
 
 ## Statistics of every device

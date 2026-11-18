@@ -53,7 +53,7 @@ quand le code dort, et les `/sd` et `/flash` de l'appareil dans un dossier. Comp
   python3 tools/sim/render_shots.py /tmp/c.txt /tmp/c-shots                    # the pictures, named by place
   ```
 
-- **Les captures du Cardputer** pour les guides : un scénario de 34 états, avec un contenu d'exemple dans la langue du
+- **Les captures du Cardputer** pour les guides : un scénario de 40 états, avec un contenu d'exemple dans la langue du
   `config.txt` du dossier de travail (`LANGUAGE=fr` ...), transformé en fichiers PNG :
 
   ```bash

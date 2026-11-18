@@ -73,7 +73,7 @@ All the steps: [getting started](docs/guides/en/getting-started.md).
 
 - **For users:** [getting started](docs/guides/en/getting-started.md) · [features](docs/guides/en/features.md) ·
   [shortcuts](docs/guides/en/shortcuts.md) · [Bluetooth sync](docs/guides/en/bluetooth.md)
-- **What's new:** [release notes](docs/releases/README.md) - version 2.0: Bluetooth sync, four languages, checklists
+- **What's new:** [release notes](docs/releases/README.md) - version 3.0: two Cardputers that both edit, Sound & games (music, nature, games) in one firmware, voice notes you can hear, large text (before it, 2.0: Bluetooth sync, four languages, checklists)
 - **For developers:** [building](docs/implementation/en/building.md) · [ports](docs/implementation/en/ports.md) ·
   [all the documents](docs/README.md)
 - **Translating:** [Squirrel!/translations](Squirrel!/translations/README.md)

@@ -6,7 +6,6 @@
 # are kept sorted by the English text.  Each table lang/<code>.py is T = (english, translated, ...) sorted by the
 # English text, which is what i18n._ searches.  Run check.py first: it says what is missing.
 import os
-import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))

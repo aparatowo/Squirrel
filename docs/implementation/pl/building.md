@@ -114,6 +114,20 @@ pliki `.mpy` do `dist/mpy/` (bez ESP-IDF).
 `port_config.py` obok źródeł należy do domyślnego portu (Cardputera); po `--gen-port-config --port X` przywróć go przed
 commitem. Build zawsze zapisuje własny.
 
+## 6a. Coś więcej niż Squirrel! w jednym obrazie
+
+Drugi program można wmrozić w to samo firmware, żeby jeden `.bin` niósł oba, a jego kod nie zajmował sterty (wmrożony kod zostaje we flashu):
+
+```bash
+python3 build_firmware.py --extra ../inny/pakiet --extra ../inny/squirrel_ext.py --partitions ../inny/partitions.csv
+```
+
+- `--extra KATALOG` mrozi folder jako pakiet o jego nazwie (`import pakiet.modul`); `--extra PLIK.py` mrozi jeden moduł w korzeniu. Można powtarzać, albo `"extra"` w `build_config.json`. `--exclude NAZWA.py` pomija pliki tylko dla PC.
+- **Wpis w menu:** moduł `squirrel_ext` w korzeniu z `TITLE` i `ENTRIES = [(etykieta, funkcja)]` dodaje to menu do głównego menu Squirrel! (`menu_tree.py` szuka tego modułu; bez niego nic się nie zmienia). Każda funkcja przejmuje ekran, klawiaturę i głośnik, aż wróci; `SquirrelApp.run_external` rozciąga w tym czasie watchdog, po powrocie przywraca ekran i zapisuje w logu `[EXT] start / back / error`. Program, który się wykrzaczy, trafia do logu i nie przerywa Squirrel!.
+- `--partitions CSV`: inna tablica partycji dla generowanej płytki, gdy wmrożony kod przerasta partycję aplikacji (5,06 MB). Squirrel! 3.0 z soundmix potrzebuje 5,2 MB; tablica soundmix zabiera 576 KB partycji `sys` (`/system`: ok. 200 KB zajęte) i zostawia `vfs` (`/flash`) na miejscu, więc **wgranie z nią zachowuje pliki `/flash`** (klucze Bluetooth, ustawienia). Po zmianie tablicy skasuj raz `m5stack/build-*/sdkconfig` generowanej płytki (budowanie trzyma stary).
+- `--main PLIK`: inny launcher jako `/flash/main.py`.
+- Sprawdź, co obraz naprawdę ma: moduł pominięty, ale importowany, to `ImportError` wewnątrz programu, który Squirrel! zapisuje jako `[EXT] error`.
+
 ## 7. Łatki do firmware
 
 Firmware jest zmieniany tylko łatkami trzymanymi w repozytorium, nakładanymi na tymczasową kopię jako stos:
@@ -137,5 +151,5 @@ Firmware jest zmieniany tylko łatkami trzymanymi w repozytorium, nakładanymi n
 | `CFG_TUD_CDC_EP_BUFSIZE undeclared` | niedopasowane komponenty TinyUSB: przypnij `espressif/tinyusb` do `0.15.0~10` w `m5stack/main/idf_component.yml`, potem `--reset-deps` |
 | `Cannot stat .../firmware_info.py` | skrypt generuje go dla płytki bazowej przed buildem; gdy to się nie uda, mówi, co sprawdzić (`--allow-missing` pomija kontrolę) |
 | wgrywanie się nie udaje | zamknij Thonny; Cardputer: przytrzymaj G0 przy podłączaniu; Linux: `sudo usermod -aG dialout $USER` i zaloguj się ponownie |
-| po wgraniu brak aplikacji | od 2.1 firmware sam zapisuje `/flash/main.py` przy pierwszym starcie (pełny obraz z M5Burner, wymazany układ); poza tym `--setup-device PORT`; sprawdź `/flash/main.py` |
+| po wgraniu brak aplikacji | od 3.0 firmware sam zapisuje `/flash/main.py` przy pierwszym starcie (pełny obraz z M5Burner, wymazany układ); poza tym `--setup-device PORT`; sprawdź `/flash/main.py` |
 | cokolwiek innego | całe wyjście jest w `.build/make.log`; `--diagnose` rozpoznaje znane przypadki |

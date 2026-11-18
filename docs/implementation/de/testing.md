@@ -54,7 +54,7 @@ wenn der Code schläft, und `/sd` und `/flash` des Geräts in einem Ordner. Den 
   python3 tools/sim/render_shots.py /tmp/c.txt /tmp/c-shots                    # the pictures, named by place
   ```
 
-- **Screenshots des Cardputers** für die Anleitungen: ein Szenario mit 34 Zuständen, mit Beispielinhalt in der Sprache
+- **Screenshots des Cardputers** für die Anleitungen: ein Szenario mit 40 Zuständen, mit Beispielinhalt in der Sprache
   der `config.txt` des Arbeitsordners (`LANGUAGE=de` ...), umgewandelt in PNG-Dateien:
 
   ```bash

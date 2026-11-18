@@ -1,6 +1,5 @@
 # tools/tests/test_cardputer_hw.py - the classic Cardputer's keyboard (drivers/hc138_keypad.py) and the DS3231 clock
 # (drivers/ds3231.py) against fakes of their pins and bus (CPython, from the folder with squirrel_app.py)
-import os
 import sys
 import time
 import types

@@ -22,7 +22,7 @@ from boot_log import log, trace
 from appconfig import cfg
 from quiet_hours import quiet_guard
 from hw import gain
-from nuts import AUDIO_SAMPLE_RATE, AUDIO_BITS, AUDIO_STEREO, RECORD_MIN_MS, RECORD_SILENT_PEAK
+from nuts import AUDIO_BITS, AUDIO_STEREO, RECORD_MIN_MS, RECORD_SILENT_PEAK
 
 # Chunk size: ~0.5s at 8000Hz, 16-bit mono = 8000 bytes
 # Mic.record() takes a bytearray sized in bytes (not samples)

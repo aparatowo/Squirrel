@@ -2,7 +2,7 @@
 
 *[English](../en/backlog.md) · Polski · [Français](../fr/backlog.md) · [Deutsch](../de/backlog.md)*
 
-Co wiadomo, że jest nie tak, czego jeszcze nie zbudowano, i co było w planach, a zrobiło się inaczej. Stan wersji 2.0.
+Co wiadomo, że jest nie tak, czego jeszcze nie zbudowano, i co było w planach, a zrobiło się inaczej. Stan wersji 3.0.
 Użytkownicy widzą pierwszą część jako znane ograniczenia w [informacjach o wydaniach](../../releases/README.md).
 
 ## Znane problemy
@@ -74,6 +74,14 @@ podświetlenia, `gpio_hold` podświetlenia na 0), ponowna inicjalizacja ES8311 p
 dla domen zasilania. Narzędzia: wpisy `[POWER] light sleep` i `[BTN0]` w `boot_log.txt`.
 
 ## Jeszcze niezbudowane
+
+- **Dźwięk i gry działają po jednym:** gdy Ambient, Nature albo gra ma ekran, alarmy, zegar i Bluetooth Squirrel! czekają (`run_external`); muzyka nie może grać za innymi ekranami Squirrel!. Następny krok to usługa dźwięku w tle (`ServiceManager`), którą ekrany Squirrel! zostawiają włączoną; kanał głośnika trzeba wtedy dzielić z notatkami głosowymi i sygnałami.
+- **Dwa Cardputery na prawdziwym sprzęcie**: dwukierunkowa synchronizacja To-Do, notatek i myśli z Mind dump ([bluetooth.md](bluetooth.md) §5a) jest sprawdzona
+  na PC (`tools/tests/test_ble_peers.py`, dwa sztuczne radia), jeszcze nie między dwoma egzemplarzami: parowanie, potem edycja po obu stronach. Notatki głosowe,
+  dziennik sukcesu i rutyny nie są synchronizowane między Cardputerami (rutyny zostają szefa).
+- **Limit nagrania i ciche nagranie**: `RECORD_MAX_S` (120 s) i `RECORD_SILENT_PEAK` ustawiono według nagrań z jednego urządzenia; wzmocnienie odtwarzania
+  (`AUDIO_PLAY_BOOST`, auto) wyrównuje ciche nagranie, ale nagranie ciche *i* zaszumione jest podciągane razem z szumem.
+
 
 - **Edycja na nodzie** (telefon połączony z zegarkiem): zapisywana jako propozycje z wersją, na której powstały; szef
   decyduje przy następnej synchronizacji. `SYNC_MODE` *auto* / *ask* z ekranem różnic (wyślij / weź / pomiń dla każdej

@@ -3,7 +3,7 @@
 *[English](../en/backlog.md) · [Polski](../pl/backlog.md) · [Français](../fr/backlog.md) · Deutsch*
 
 Was bekanntermaßen nicht stimmt, was noch nicht gebaut ist, und was geplant war und dann anders umgesetzt wurde. Stand
-der Version 2.0. Nutzer sehen den ersten Teil als die bekannten Einschränkungen in den
+der Version 3.0. Nutzer sehen den ersten Teil als die bekannten Einschränkungen in den
 [Versionshinweisen](../../releases/README.md).
 
 ## Bekannte Probleme
@@ -80,6 +80,14 @@ Zu versuchen: die Pin-Konfiguration für den Schlaf (`gpio_sleep_sel` / Schlaf-P
 Versorgungsdomänen. Werkzeuge: die Zeilen `[POWER] light sleep` und `[BTN0]` in `boot_log.txt`.
 
 ## Noch nicht gebaut
+
+- **Klang und Spiele nur eines nach dem anderen:** solange Ambient, Nature oder ein Spiel den Bildschirm hat, warten die Alarme, die Uhr und Bluetooth von Squirrel! (`run_external`); Musik kann nicht hinter den anderen Bildschirmen von Squirrel! spielen. Der nächste Schritt ist ein Audio-Dienst im Hintergrund (`ServiceManager`), den die Bildschirme von Squirrel! laufen lassen; der Lautsprecherkanal muss dann mit den Sprachnotizen und Signalen geteilt werden.
+- **Zwei Cardputer auf echter Hardware**: der Abgleich in beide Richtungen von To-Dos, Notizen und Mind-Dump-Gedanken ([bluetooth.md](bluetooth.md) §5a) ist am PC getestet
+  (`tools/tests/test_ble_peers.py`, zwei Funkattrappen), noch nicht zwischen zwei Geräten: koppeln, dann auf beiden Seiten bearbeiten. Sprachnotizen, das Erfolgsjournal und
+  Routinen werden zwischen Cardputern nicht abgeglichen (Routinen bleiben die des Chefs).
+- **Das Limit einer Aufnahme und eine leise Aufnahme**: `RECORD_MAX_S` (120 s) und `RECORD_SILENT_PEAK` sind nach den Aufnahmen eines Geräts eingestellt; der Wiedergabe-Boost
+  (`AUDIO_PLAY_BOOST`, auto) hebt eine leise Aufnahme an, eine leise *und* verrauschte wird aber samt Rauschen angehoben.
+
 
 - **Änderungen auf einem Knoten** (ein Handy, das mit der Uhr verbunden ist): als Vorschläge mit der Version
   gespeichert, auf der sie gemacht wurden; der Chef entscheidet bei der nächsten Synchronisation. Ein `SYNC_MODE`

@@ -169,5 +169,14 @@ def _filter(menus, hidden):
     return out
 
 
+# Programs that live beside Squirrel! in the firmware (soundmix's Ambient, Nature and games): a module `squirrel_ext` frozen at the root gives TITLE and ENTRIES
+# [(label, function)]; each function takes over the screen and the keyboard until it returns (SquirrelApp.run_external).  Without that module: no menu entry.
+try:
+    import squirrel_ext as _ext
+    MENUS["EXT"] = (_ext.TITLE, [(label, "action", "ext:%d" % i) for i, (label, _fn) in enumerate(_ext.ENTRIES)])
+    MENUS["MAIN"][1].append((_ext.TITLE, "menu", "EXT"))
+except ImportError:
+    pass
+
 import port_config as _port
 MENUS = _filter(MENUS, _port)

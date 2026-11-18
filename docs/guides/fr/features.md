@@ -98,9 +98,10 @@ trop peu pour s'y perdre), ENTER, et te voilà de retour où tu étais. Les pens
 
 ## 🎙️ Notes vocales
 
-Quand taper est trop lent : **G0** sur l'horloge ou dans un menu lance l'enregistrement tout de suite, G0 à nouveau
-l'enregistre. Ce sont des fichiers `.wav` sur la carte SD ; tu les réécoutes dans *Notes → Notes vocales* (pause,
-10 s en arrière / en avant, volume).
+Quand taper est trop lent : **G0** maintenu une demi-seconde (Personnaliser → Audio → *Appui G0* ; 0 = un simple appui) sur l'horloge ou dans un menu lance
+l'enregistrement, G0 à nouveau l'enregistre. Ce sont des fichiers `.wav` sur la carte SD ; tu les réécoutes dans *Notes → Notes vocales* (pause, 10 s en arrière / en avant, volume).
+Une prise s'arrête d'elle-même après **2 minutes**, et une prise silencieuse (une touche pressée par erreur, une poche) n'est pas gardée. Un enregistrement faible est remonté à un bon niveau
+à la lecture : *Personnaliser → Audio → Amplif. lecture* (**auto**, désactivé, x2, x4, x8).
 
 <img src="../../../shots/cardputer/fr/recorder.png" width="360"> <img src="../../../shots/cardputer/fr/voice-notes.png" width="360">
 
@@ -182,7 +183,11 @@ nuit compte pour le jour où elle commence.
 
 Les couleurs, le texte sous l'horloge, les durées du Pomodoro et de la concentration, les signaux, la veille - tout est
 dans *Réglages → Personnaliser*, chacun avec une ligne d'aide, et tout est gardé dans `config.txt` sur l'appareil (un
-simple fichier texte que tu peux aussi modifier).
+\1
+Les lettres sont trop petites ? **Texte agrandi** (*Personnaliser → Écran → Texte agrandi*) affiche les listes, la note, les éditeurs et leurs titres en lettres une fois et demie
+plus grandes - moins de lignes tiennent, et les listes défilent pour garder la ligne choisie visible.
+
+<img src="../../../shots/cardputer/fr/notes-large.png" width="360"> <img src="../../../shots/cardputer/fr/note-viewer-large.png" width="360">
 
 Les écrans parlent **anglais, polonais, français ou allemand** (*Personnaliser → Écran → Langue*) ; toute langue autre
 que l'anglais active la police avec les lettres accentuées. Un texte que tu formulerais autrement se change sur

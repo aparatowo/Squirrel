@@ -1,7 +1,6 @@
 # tools/tests/test_ble_peers.py - two Cardputers that BOTH edit: the head (ble/central.py) and a node with the "peer" capability (ble/peripheral.py) over the
 # linked fake radios.  To-Dos, notes and Mind dump thoughts are synced both ways, the later edit wins, deletions travel (tombstones).  Times are driven by a fake
 # wire clock, so "later" is exact.
-import os
 import sys
 import tempfile
 sys.path.insert(0, ".")

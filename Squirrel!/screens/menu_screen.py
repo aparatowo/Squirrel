@@ -147,7 +147,7 @@ class MenuScreen(BaseScreen):
         rows have less room - "MTWTF.."), or "off"."""
         if what.startswith("quiet:"):
             from quiet_hours import keys
-            from appconfig import days_shown, days_text
+            from appconfig import days_shown
             k_from, k_to, k_days = keys(what[6:])
             days = cfg.get(k_days)
             if cfg.get(k_from) == cfg.get(k_to) or not days:
@@ -295,6 +295,9 @@ class MenuScreen(BaseScreen):
             else:
                 self.app.renderer.render_options(_("Config: %d changed, %d bad") % result)
             time.sleep(1.2)
+        elif name.startswith("ext:"):                   # a program beside Squirrel! (squirrel_ext.ENTRIES): it has the screen until it returns
+            import squirrel_ext
+            self.app.run_external(squirrel_ext.ENTRIES[int(name[4:])][1])
         elif name.startswith("buzz:"):
             from hw.buzzer import buzzer
             played = buzzer.play(name[5:])

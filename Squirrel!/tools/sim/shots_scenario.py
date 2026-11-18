@@ -122,6 +122,13 @@ delete_key()
 step(5)
 shot("delete-confirm")
 key("ESC")
+cfg.set("LARGE_TEXT", True)             # Settings -> Personalize -> Display -> Large text: lists and the viewer in bigger letters
+go([1, 0])
+shot("notes-large")
+pick(NOTE)
+shot("note-viewer-large")
+key("ESC")
+cfg.set("LARGE_TEXT", False)
 
 go([1, 1])
 key("ENTER")                    # "+ [Today]" of the success journal

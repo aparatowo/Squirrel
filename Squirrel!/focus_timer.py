@@ -184,9 +184,6 @@ class FocusTimer:
         self._use_day(key)
         return self._day_secs
 
-    def goal_reached(self):
-        return self.today_seconds() >= self.goal_seconds
-
     def week(self, n=7):
         """Last n days, oldest first, ending today: [(date_key, weekday 0=Mon, seconds)].  Reads the file: call it when
         the statistics are opened, not on every redraw."""

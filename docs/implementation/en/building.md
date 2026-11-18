@@ -116,6 +116,20 @@ files to `dist/mpy/` (no ESP-IDF needed).
 The `port_config.py` next to the sources belongs to the default port (the Cardputer); after `--gen-port-config --port
 X`, restore it before committing. A build always writes its own.
 
+## 6a. More than Squirrel! in one image
+
+A second program can be frozen into the same firmware, so that one `.bin` carries both and its code takes no heap (frozen code stays in the flash):
+
+```bash
+python3 build_firmware.py --extra ../other/package --extra ../other/squirrel_ext.py --partitions ../other/partitions.csv
+```
+
+- `--extra DIR` freezes the folder as a package named after it (`import package.module`); `--extra FILE.py` freezes one module at the root. Repeatable, or `"extra"` in `build_config.json`. `--exclude NAME.py` leaves out the files that are only for the PC.
+- **A menu entry for it:** a module named `squirrel_ext` at the root with `TITLE` and `ENTRIES = [(label, function)]` adds that menu to Squirrel!'s main menu (`menu_tree.py` looks for the module; without it nothing changes). Each function takes over the screen, the keyboard and the speaker until it returns; `SquirrelApp.run_external` stretches the watchdog meanwhile, puts the screen right afterwards and logs `[EXT] start / back / error`. A program that fails is logged, not fatal.
+- `--partitions CSV`: another partition table for the generated board, when the frozen code outgrows the app partition (5.06 MB). Squirrel! 3.0 with soundmix needs 5.2 MB; the table soundmix uses takes 576 KB from the `sys` partition (`/system`: ~200 KB used) and leaves `vfs` (`/flash`) where it was, so **a flash with it keeps the files of `/flash`** (Bluetooth keys, settings). Delete `m5stack/build-*/sdkconfig` of the generated board once after changing the table (the build keeps the old one).
+- `--main FILE`: another launcher to become `/flash/main.py`.
+- Check what the image really has: a module that is left out but imported is an `ImportError` inside the program, which Squirrel! logs as `[EXT] error`.
+
 ## 7. Patches to the firmware
 
 The firmware is changed only by patches kept in the repository, applied to a temporary copy as a stack:
@@ -139,5 +153,5 @@ The firmware is changed only by patches kept in the repository, applied to a tem
 | `CFG_TUD_CDC_EP_BUFSIZE undeclared` | mismatched TinyUSB components: pin `espressif/tinyusb` to `0.15.0~10` in `m5stack/main/idf_component.yml`, then `--reset-deps` |
 | `Cannot stat .../firmware_info.py` | the script generates it for the base board before building; if that fails it says what to check (`--allow-missing` skips the check) |
 | flashing fails | close Thonny; Cardputer: hold G0 while plugging in; Linux: `sudo usermod -aG dialout $USER` and log in again |
-| no app after flashing | since 2.1 the firmware writes `/flash/main.py` itself on a first start (a complete image from M5Burner, an erased chip); otherwise `--setup-device PORT`; check `/flash/main.py` |
+| no app after flashing | since 3.0 the firmware writes `/flash/main.py` itself on a first start (a complete image from M5Burner, an erased chip); otherwise `--setup-device PORT`; check `/flash/main.py` |
 | anything else | the whole output is in `.build/make.log`; `--diagnose` recognises the known cases |

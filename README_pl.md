@@ -73,8 +73,8 @@ Wszystkie kroki: [pierwsze kroki](docs/guides/pl/getting-started.md).
 
 - **Dla użytkowników:** [pierwsze kroki](docs/guides/pl/getting-started.md) · [funkcje](docs/guides/pl/features.md) ·
   [skróty](docs/guides/pl/shortcuts.md) · [synchronizacja Bluetooth](docs/guides/pl/bluetooth.md)
-- **Co nowego:** [informacje o wydaniach](docs/releases/README.md) - wersja 2.0: synchronizacja Bluetooth, cztery
-  języki, checklisty
+- **Co nowego:** [informacje o wydaniach](docs/releases/README.md) - wersja 3.0: dwa Cardputery, które oba edytują, Dźwięk i gry (muzyka, natura, gry) w jednym firmware, głośne notatki głosowe, duży tekst (wcześniej 2.0: synchronizacja
+  Bluetooth, cztery języki, checklisty)
 - **Dla programistów:** [budowanie](docs/implementation/pl/building.md) · [porty](docs/implementation/pl/ports.md) ·
   [wszystkie dokumenty](docs/README.md)
 - **Tłumaczenia:** [Squirrel!/translations](Squirrel!/translations/README.md)

@@ -92,9 +92,10 @@ popraw jedną z nich, a stanie się zwykłą notatką.
 
 ## 🎙️ Notatki głosowe
 
-Gdy pisanie jest za wolne: **G0** na zegarze albo w menu od razu zaczyna nagrywać, G0 jeszcze raz zapisuje. Nagrania
-to pliki `.wav` na karcie SD; odtwarzasz je w *Notatki → Notatki głosowe* (pauza, 10 s wstecz / do przodu,
-głośność).
+Gdy pisanie jest za wolne: **G0** przytrzymane pół sekundy (Personalizacja → Dźwięk → *Przytrz. G0*; 0 = krótkie naciśnięcie) na zegarze albo w menu zaczyna nagrywać, G0 jeszcze raz zapisuje. Nagrania
+to pliki `.wav` na karcie SD; odtwarzasz je w *Notatki → Notatki głosowe* (pauza, 10 s wstecz / do przodu, głośność).
+Nagranie kończy się samo po **2 minutach**, a ciche (przypadkowy klawisz, kieszeń) nie jest zapisywane. Ciche nagranie jest przy odtwarzaniu podciągane do dobrego poziomu:
+*Personalizacja → Dźwięk → Wzmocnienie odtw.* (**auto**, wył., x2, x4, x8).
 
 <img src="../../../shots/cardputer/pl/recorder.png" width="360"> <img src="../../../shots/cardputer/pl/voice-notes.png" width="360">
 
@@ -172,7 +173,11 @@ do dnia, w którym się zaczyna.
 
 Kolory, tekst pod zegarem, czasy Pomodoro i skupienia, sygnały, usypianie - wszystko w *Ustawienia → Personalizacja*,
 każde z linijką pomocy, i wszystko trzymane w `config.txt` na urządzeniu (zwykły plik tekstowy, który też możesz
-edytować).
+\1
+Litery za małe? **Duży tekst** (*Personalizacja → Ekran → Duży tekst*) pokazuje listy, podgląd notatki, edytory i ich nagłówki literami półtora raza większymi - mieści się mniej
+wierszy, a listy przewijają się tak, by zaznaczona pozycja była widoczna.
+
+<img src="../../../shots/cardputer/pl/notes-large.png" width="360"> <img src="../../../shots/cardputer/pl/note-viewer-large.png" width="360">
 
 Ekrany mówią **po angielsku, polsku, francusku albo niemiecku** (*Personalizacja → Ekran → Język*); każdy język poza
 angielskim włącza czcionkę z literami diakrytycznymi. Tekst, który ująłbyś inaczej, zmienisz na urządzeniu, bez nowego

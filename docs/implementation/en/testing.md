@@ -53,7 +53,7 @@ the device's `/sd` and `/flash` in a folder. Building the unix port once: [tools
   python3 tools/sim/render_shots.py /tmp/c.txt /tmp/c-shots                    # the pictures, named by place
   ```
 
-- **Screenshots of the Cardputer** for the guides: a scenario of 34 states, with sample content in the language of the
+- **Screenshots of the Cardputer** for the guides: a scenario of 40 states, with sample content in the language of the
   work folder's `config.txt` (`LANGUAGE=pl` ...), turned into PNG files:
 
   ```bash

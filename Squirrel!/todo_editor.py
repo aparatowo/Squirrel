@@ -8,7 +8,6 @@
 # list, the steps of a task, anything; the other lines are plain text.  An item's mark is a "name#item text,date" line
 # of done.dat - the file stays as it was typed - and once every item is ticked the whole To-Do is done (and goes after
 # TODO_KEEP_DAYS like any other To-Do).  A To-Do without ">" lines is a plain one, ticked as a whole.
-import os
 from appconfig import cfg
 from boot_log import log
 from timeutil import days_from_civil

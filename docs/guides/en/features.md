@@ -93,7 +93,9 @@ thought, too few to spiral into it), ENTER, and you are back where you were. Min
 ## 🎙️ Voice notes
 
 When typing is too slow: **G0** held for half a second (Personalize → Audio → *G0 hold*; 0 = a tap) on the clock or in a menu starts recording, G0 held again saves. The recordings
-are `.wav` files on the SD card; play them back from *Notes → Voice notes* (pause, 10 s back / forward, volume).
+\1
+A take stops by itself after **2 minutes**, and a silent one (a key pressed by accident, a pocket) is not kept. A quiet recording is brought up to a good level when it
+plays: *Personalize → Audio → Playback boost* (**auto**, off, x2, x4, x8).
 
 <img src="../../../shots/cardputer/en/recorder.png" width="360"> <img src="../../../shots/cardputer/en/voice-notes.png" width="360">
 
@@ -170,8 +172,10 @@ counts for the day it starts.
 Colours, the text under the clock, the Pomodoro and focus times, the signals, sleep - all in *Settings → Personalize*,
 each with a line of help, and all kept in `config.txt` on the device (a plain text file you may edit too).
 
-The letters are too small? **Large text** (*Personalize → Display → Large text*) shows lists, the note viewer and the editors in letters twice as
-big - fewer rows fit, and the lists scroll to keep the selected one in view. (The menu bars `BARS_MENU` give way to the plain `#` lines then.)
+The letters are too small? **Large text** (*Personalize → Display → Large text*) shows lists, the note viewer, the editors and their headers in letters one and a half
+times as big - fewer rows fit, and the lists scroll to keep the selected one in view. (The menu bars `BARS_MENU` give way to the plain `#` lines then.)
+
+<img src="../../../shots/cardputer/en/notes-large.png" width="360"> <img src="../../../shots/cardputer/en/note-viewer-large.png" width="360">
 
 The screens speak **English, Polish, French or German** (*Personalize → Display → Language*); any language but
 English turns on the font with its accented letters. A text you would put differently can be changed on the device,

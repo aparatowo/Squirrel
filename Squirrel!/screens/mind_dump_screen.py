@@ -10,7 +10,7 @@ import time
 from gfx import Lcd
 from appconfig import cfg
 from line_editor import LineEditor
-from text_layout import layout, locate, scroll_to
+from text_layout import locate, scroll_to
 from screens.base_screen import BaseScreen
 from i18n import _
 

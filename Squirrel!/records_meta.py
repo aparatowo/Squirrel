@@ -5,7 +5,6 @@
 # Kept by StorageManager (saving, renaming and deleting a file) and TodoEditor (ticking); read by the Bluetooth sync.
 # A file without an entry (made before 2.0, or copied over USB) has e = c = 0 and gets its id when one is asked for.
 import json
-import os
 from timeutil import wire_now
 
 SYNCED = ("todo", "notes", "mind")
@@ -135,11 +134,3 @@ class Meta:
             self.untomb(entry["id"])
         self.save()
 
-    def prune(self, stems):
-        """Forget the entries of files that are gone."""
-        data = self._load()
-        gone = [s for s in data if s not in stems]
-        for s in gone:
-            del data[s]
-        if gone:
-            self.save()

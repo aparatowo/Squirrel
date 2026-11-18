@@ -1,6 +1,5 @@
 # tools/tests/test_routines.py - routines.json with ids, the device filter and the routine log (CPython)
 import json
-import os
 import sys
 import tempfile
 sys.path.insert(0, ".")

@@ -3,7 +3,7 @@
 *[Polski](../pl/backlog.md) · [Français](../fr/backlog.md) · [Deutsch](../de/backlog.md)*
 
 What is known to be wrong, what is not built yet, and what was planned and then done another way. State of version
-2.0. Users meet the first part as the known limitations of the [release notes](../../releases/README.md).
+3.0. Users meet the first part as the known limitations of the [release notes](../../releases/README.md).
 
 ## Known issues
 
@@ -74,6 +74,14 @@ back-light at 0), initialising the ES8311 again after the wake, `esp_sleep_pd_co
 `[POWER] light sleep` and `[BTN0]` lines in `boot_log.txt`.
 
 ## Not built yet
+
+- **Sound & games run one at a time:** while Ambient, Nature or a game has the screen, Squirrel!'s alarms, the clock and Bluetooth wait (`run_external`); music cannot play behind Squirrel!'s other screens. A background audio service (`ServiceManager`) that Squirrel!'s screens leave running is the next step; the speaker's channel must then be shared with the voice notes and the signals.
+- **Two Cardputers on real hardware**: the two-way sync of To-Dos, notes and Mind dump thoughts ([bluetooth.md](bluetooth.md) §5a) is tested on the PC
+  (`tools/tests/test_ble_peers.py`, two fake radios), not yet between two units: pairing, then both sides editing. Voice notes, the success journal and
+  routines are not synced between Cardputers (routines stay the boss's).
+- **A recording's limit and a quiet take**: `RECORD_MAX_S` (120 s) and `RECORD_SILENT_PEAK` are set from one device's recordings; the playback boost
+  (`AUDIO_PLAY_BOOST`, auto) levels a quiet take, but a take that is quiet *and* noisy is brought up with its noise.
+
 
 - **Edits on a node** (a phone connected to the watch): kept as proposals with the version they were made on; the boss
   decides at the next sync. A `SYNC_MODE` of *auto* / *ask* with a screen of differences (send / take / skip per

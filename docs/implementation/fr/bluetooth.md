@@ -112,6 +112,28 @@ le texte ne change donc jamais.
 **Routines sur certains appareils :** le champ `to` d'une routine est un masque de bits des slots (bit n = slot n ;
 255 = chaque appareil, y compris ceux ajoutés plus tard). Chaque appareil ne déclenche que les routines qui ont son bit.
 
+### 5a. Deux appareils qui modifient tous les deux (peers)
+
+Un nœud qui annonce la capacité **`peer`** (bit 11 : un Cardputer, un appareil avec clavier et éditeurs) est synchronisé autrement qu'une montre :
+**les To-Do, les notes et les pensées du Mind dump vont dans les deux sens et la modification la plus récente gagne** (`ble/central.py` `_sync_set_peer`, `ble/merge.py` `merge_peer`).
+Les routines restent celles de la tête (pour une montre comme pour un peer). Les notes vocales et le journal des réussites ne sont pas synchronisés.
+
+Pour chaque id d'enregistrement (l'id porte le numéro de slot de l'appareil qui l'a créé, deux appareils ne font donc jamais le même id) :
+
+| Ici | Là | Résultat |
+|---|---|---|
+| seulement ici | - | envoyé là (les enregistrements propres d'un nœud sont *adoptés* de la même façon par la tête) |
+| vivant | vivant | le contenu du `e` le plus récent (égalité : la tête) ; l'état (`c`) du changement le plus récent ; les éléments d'une checklist suivent le texte du gagnant, chacun avec la coche la plus récente |
+| supprimé (pierre tombale, temps `e`) | vivant | `e` de la suppression >= `e` de la modification : supprimé là aussi ; la modification est plus récente : l'enregistrement vit des deux côtés |
+| supprimé | supprimé | rien |
+
+Une suppression laisse une **pierre tombale** `{id, e : l'instant de la suppression, del}` dans `<collection>/tombs.json` (`records_meta.Meta.tombs`) ; elle est gardée 90 jours
+(pour qu'un appareil absent l'apprenne aussi) et son id n'est pas redonné. Un nœud liste ses pierres tombales dans `LIST` (le protocole avait le drapeau `del` dès le début),
+et une tête qui ne connaît pas les peers les ignore. Une pierre tombale envoyée par la tête est autre chose : elle utilise `CMD_DELETE`, et celle du nœud porte alors le temps de la tête (`NodeData.delete_at`).
+
+« Plus récent » est tranché par les horloges du fil : une session règle d'abord la moins bonne horloge d'après la meilleure (section 4) ; un appareil dont l'horloge n'a jamais été réglée
+(l'horloge logicielle depuis la mise sous tension) perd tous les conflits - les guides disent : d'abord synchroniser avec l'heure du Wi-Fi. La résolution est d'une seconde.
+
 ## 6. Appairage et sécurité
 
 **En 2.0 : appairage dans l'application** (`ble/auth.py` ; les commandes dans [data-format.md](data-format.md) §4).

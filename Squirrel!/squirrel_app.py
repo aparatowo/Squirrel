@@ -466,6 +466,29 @@ class SquirrelApp:
             self._apply_button_hold()
         self._config_changed = True         # the main loop redraws the screen once
 
+    def run_external(self, fn):
+        """Run a program that takes over the screen, the keyboard and the speaker (an extension: soundmix's Ambient, Nature, games) and come back.
+
+        The main loop waits meanwhile: its watchdog is stretched (and set to its normal time again after), no service ticks.  The program is on its
+        own for the display, the keypad and the speaker; whatever it leaves behind is put right here: the screen is drawn again from the start."""
+        log("[EXT] start")
+        _watchdog(stretch=True)
+        try:
+            fn()
+        except Exception as e:
+            log(f"[EXT] error: {type(e).__name__}: {e}")
+        finally:
+            _watchdog()
+            self._apply_screen_input_mode()
+            try:
+                self.dimmer.wake()
+            except Exception:
+                pass
+            log("[EXT] back")
+        self.renderer.forget_list()
+        self.renderer.clear()
+        self._render_active()
+
     def _apply_screen_input_mode(self):
         """Let the active screen choose whether Aa / OPT / FN / CTRL / ALT are plain keys."""
         self.keypad.modifiers_as_keys = bool(getattr(self.active_screen, "modifiers_as_keys", False))

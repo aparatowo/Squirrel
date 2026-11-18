@@ -96,9 +96,10 @@ ihre eigene Liste (*Notizen → Gedankenablage*); bearbeite einen dort, und er w
 
 ## 🎙️ Sprachnotizen
 
-Wenn Tippen zu langsam ist: **G0** auf der Uhr oder in einem Menü startet sofort die Aufnahme, G0 noch einmal
-speichert sie. Die Aufnahmen sind `.wav`-Dateien auf der SD-Karte; abspielen in *Notizen → Sprachnotizen* (Pause,
-10 s zurück / vor, Lautstärke).
+Wenn Tippen zu langsam ist: **G0** eine halbe Sekunde gehalten (Anpassen → Audio → *G0 halten*; 0 = ein Tipp) auf der Uhr oder in einem Menü startet die Aufnahme, G0 noch einmal
+speichert sie. Die Aufnahmen sind `.wav`-Dateien auf der SD-Karte; abspielen in *Notizen → Sprachnotizen* (Pause, 10 s zurück / vor, Lautstärke).
+Eine Aufnahme endet von selbst nach **2 Minuten**, und eine stille (versehentlich gedrückte Taste, die Hosentasche) wird nicht behalten. Eine leise Aufnahme wird beim Abspielen auf einen guten
+Pegel gebracht: *Anpassen → Audio → Wiedergabe-Boost* (**auto**, aus, x2, x4, x8).
 
 <img src="../../../shots/cardputer/de/recorder.png" width="360"> <img src="../../../shots/cardputer/de/voice-notes.png" width="360">
 
@@ -180,7 +181,11 @@ zählt zu dem Tag, an dem sie beginnt.
 
 Farben, der Text unter der Uhr, die Pomodoro- und Fokuszeiten, die Signale, der Schlaf - alles in *Einstellungen →
 Anpassen*, jedes mit einer Hilfezeile, und alles in `config.txt` auf dem Gerät gespeichert (eine einfache Textdatei,
-die du auch bearbeiten kannst).
+\1
+Die Buchstaben sind zu klein? **Große Schrift** (*Anpassen → Anzeige → Große Schrift*) zeigt Listen, die Notiz, die Editoren und ihre Kopfzeilen in anderthalbfach großen Buchstaben -
+es passen weniger Zeilen auf den Bildschirm, und die Listen scrollen so, dass der gewählte Eintrag sichtbar bleibt.
+
+<img src="../../../shots/cardputer/de/notes-large.png" width="360"> <img src="../../../shots/cardputer/de/note-viewer-large.png" width="360">
 
 Die Bildschirme sprechen **Englisch, Polnisch, Französisch oder Deutsch** (*Anpassen → Anzeige → Sprache*); jede
 Sprache außer Englisch schaltet die Schrift mit den Umlauten und Akzenten ein. Einen Text, den du anders sagen

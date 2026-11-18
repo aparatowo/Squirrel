@@ -45,6 +45,19 @@ Der Code wird nur einmal gebraucht. Ein nicht gekoppeltes Gerät bekommt nichts 
 
 <img src="../../../shots/cardputer/de/quick-sync.png" width="360">
 
+## Zwei Cardputer
+
+Beide können **To-Dos, Notizen und Mind-Dump-Gedanken** anlegen und bearbeiten: **die spätere Änderung gewinnt**, auf welcher Seite auch immer, und ein Löschen geht an das andere Gerät,
+außer der Eintrag wurde nach dem Löschen noch bearbeitet. Der erste Cardputer (den du als Chef benutzt) gleicht den zweiten wie eine Uhr ab, aber in beide Richtungen:
+
+1. Auf dem zweiten Cardputer: *Einstellungen → Bluetooth → Sichtbar sein (für Handy)*.
+2. Auf dem Chef: *Einstellungen → Bluetooth → Gerät hinzufügen*, wähle es, gib die 6 Ziffern ein, die es zeigt.
+3. Wie gewohnt abgleichen (**Aa** auf der Uhr). Alles, was auf einer Seite existiert, erscheint auf der anderen.
+
+Getrennt bleiben: Routinen (der Chef schreibt sie), **Sprachnotizen** und das Erfolgsjournal (jedes Gerät behält seine eigenen). Weil „später“ von den Uhren abgelesen wird, stelle zuerst
+beide Cardputer richtig (*Einstellungen → Zeit und Datum*; ein Abgleich kopiert auch die bessere Uhr auf das andere Gerät).
+Der zweite Cardputer muss beim Abgleich sichtbar sein: er wacht nicht von selbst auf wie eine Uhr.
+
 ## Die Statistik jedes Geräts
 
 Der Cardputer behält die Statistik, die jedes Gerät gemeldet hat: in *Fokus → Statistik* zeigt LEFT / RIGHT dieses

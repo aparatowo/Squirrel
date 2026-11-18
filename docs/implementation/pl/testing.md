@@ -53,7 +53,7 @@ atrapami `M5`, `machine`, `esp32`, `network`, `bluetooth` ..., zegarem, który i
   python3 tools/sim/render_shots.py /tmp/c.txt /tmp/c-shots                    # the pictures, named by place
   ```
 
-- **Zrzuty ekranu Cardputera** do przewodników: scenariusz 34 stanów, z przykładową treścią w języku z `config.txt`
+- **Zrzuty ekranu Cardputera** do przewodników: scenariusz 40 stanów, z przykładową treścią w języku z `config.txt`
   folderu roboczego (`LANGUAGE=pl` ...), zamieniany na pliki PNG:
 
   ```bash
