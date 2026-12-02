@@ -5,6 +5,9 @@
 # take what the head sent and write it the device's own way - a tick that comes from the head is not counted in this
 # device's statistics (it was counted where it was made).
 from ble import protocol as P
+from ble.peripheral import _room          # (collects when the heap runs low: the collector is off while the radio works)
+
+MAX_EVENTS = 150                          # routine log entries in one answer
 from timeutil import wire_now, civil_from_days, weekday_from_days
 from storage_manager import file_stem
 
@@ -131,8 +134,8 @@ class NodeData:
             return self._folder_records("mind") + (self._tombs("mind") if tombs else [])
         if which == P.SET_STATS:
             return self._stats()
-        if which == P.SET_EVENTS:
-            return self.events.since(since) if self.events is not None else []
+        if which == P.SET_EVENTS:                          # the oldest MAX_EVENTS after `since`: a first sync with a long history was too big an
+            return self.events.since(since)[:MAX_EVENTS] if self.events is not None else []       # answer; the head asks after the last one next time
         raise ValueError(P.ERR_UNKNOWN_SET)
 
     def get(self, which, rid):
@@ -205,6 +208,7 @@ class NodeData:
         done = self.todo.done_map()
         out = []
         for stem in stems:
+            _room()
             text = self._read("todo", stem)
             if text is None:
                 continue
@@ -228,6 +232,7 @@ class NodeData:
         ids = meta.ids(stems, self._info["slot"])
         out = []
         for stem in stems:
+            _room()
             text = self._read(folder, stem)
             if text is not None:
                 out.append({"id": ids[stem], "t": text, "e": meta.get(stem).get("e", 0)})
@@ -268,11 +273,13 @@ class NodeData:
     def _stats(self, days=60):
         out = []
         for kind, counter in self._counters.items():
+            _room()
             if counter is not None:
                 for key, _wd, n in counter.week(days):
                     if n:
                         out.append({"day": key, "k": kind, "n": n})
         if self.focus is not None:
+            _room()
             for key, _wd, secs in self.focus.week(days):
                 if secs >= 60:
                     out.append({"day": key, "k": "focus_min", "n": secs // 60})

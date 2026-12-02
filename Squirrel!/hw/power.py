@@ -24,6 +24,16 @@ _GC_EVERY_MS = 30_000
 LOW_HEAP = 30_000             # free bytes after a collection below which a line is written to the log
 
 
+def room(low=40_000):
+    """Collect now if the free heap is below `low` - for loops that read a long file while the Bluetooth radio works: the collector is off then
+    (ble/peripheral.radio_gc) and the garbage of every line stays; a Cardputer used for weeks ran a sync out of memory on its statistics."""
+    try:
+        if gc.mem_free() < low:
+            gc.collect()
+    except AttributeError:                            # CPython (the tests)
+        pass
+
+
 def collect():
     """Collect garbage; returns the free bytes afterwards (0 if the platform cannot say)."""
     gc.collect()
@@ -68,6 +78,9 @@ class PowerManager:
         if self._mp is not None:
             try:
                 self._fast = self._mp.freq()
+                if self._fast < _FAST_HZ_DEFAULT:                 # a soft restart keeps the slow CPU of a dimmed screen: the whole app then ran at 80 MHz, and a
+                    self._mp.freq(_FAST_HZ_DEFAULT)               # Bluetooth sync at that speed lost its connection (2026-12-02)
+                    self._fast = _FAST_HZ_DEFAULT
             except Exception:
                 pass
         try:

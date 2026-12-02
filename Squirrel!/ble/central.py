@@ -391,16 +391,21 @@ class BleHead:
             if sent or taken:
                 log.append("%s %d/%d" % (_SET_NAMES[which], sent, taken))
         # reports: statistics, routine log
+        # they are the node's history, not content: when they fail (a long history on a busy node), the content synced above still counts
         self.status = "%s: reports" % name
-        if "stats" in info["caps"]:
-            _rev, stats = P.unpack_list(P.SET_STATS, (yield from self._ask(conn, P.CMD_LIST, P.SET_STATS)))
-            self.peers.save_stats(node["slot"], stats)
-        _rev, events = P.unpack_list(P.SET_EVENTS, (yield from self._ask(conn, P.CMD_LIST, P.SET_EVENTS, 0,
-                                                                           P.pack_since(node.get("events", 0)))))
-        if events:
-            self.peers.add_events(node["slot"], events)
-            node["events"] = max(e["at"] for e in events)
-            log.append("%d log entries" % len(events))
+        try:
+            if "stats" in info["caps"]:
+                _rev, stats = P.unpack_list(P.SET_STATS, (yield from self._ask(conn, P.CMD_LIST, P.SET_STATS)))
+                self.peers.save_stats(node["slot"], stats)
+            _rev, events = P.unpack_list(P.SET_EVENTS, (yield from self._ask(conn, P.CMD_LIST, P.SET_EVENTS, 0,
+                                                                               P.pack_since(node.get("events", 0)))))
+            if events:
+                self.peers.add_events(node["slot"], events)
+                node["events"] = max(e["at"] for e in events)
+                log.append("%d log entries" % len(events))
+        except (_Timeout, ValueError) as e:
+            log.append("reports next time")
+            self._log("[BLE] %s: reports skipped (%s)" % (name, e))
         yield from self._disconnect()
         from timeutil import wire_now
         node["synced"] = wire_now()
@@ -619,25 +624,35 @@ class BleHead:
         _check_write((yield _Wait((_IRQ_GATTC_WRITE_DONE,))))
 
     def _ask(self, conn, code, which, rid=0, payload=b""):
-        """One request on CONTROL -> the payload of the DATA answer (b"" for an ACK); ERR raises _Timeout."""
-        self._notes = []
-        for frame in P.frames(code, which, rid, payload, self._room):
-            self._ble.gattc_write(conn, self._chars["control"], frame, 1)
-            _check_write((yield _Wait((_IRQ_GATTC_WRITE_DONE,))))
-        parts = P.Reassembler()
-        while True:
-            while not self._notes:
-                yield _Wait((_IRQ_GATTC_NOTIFY,))
-            got, w, i, part, last, data = P.parse_frame(self._notes.pop(0))
-            if (w, i) != (which, rid):
-                continue                                      # a late answer to something earlier
-            if got == P.ANS_ACK:
-                return b""
-            if got == P.ANS_ERR:
-                raise _Refused(data[0] if data else 0)
-            whole = parts.feed(got, w, i, part, last, data)
-            if whole is not None:
-                return whole
+        """One request on CONTROL -> the payload of the DATA answer (b"" for an ACK); ERR raises _Timeout.  A LIST or GET whose answer lost a part
+        (a notification the IRQ handler could not copy, the long routine log of a Cardputer used for weeks) is asked again, twice at most."""
+        tries = 3 if code in (P.CMD_LIST, P.CMD_GET) else 1
+        for attempt in range(tries):
+            radio_gc_tick()                                   # room for the IRQ handler's copies of the answer (the collector is off)
+            self._notes = []
+            for frame in P.frames(code, which, rid, payload, self._room):
+                self._ble.gattc_write(conn, self._chars["control"], frame, 1)
+                _check_write((yield _Wait((_IRQ_GATTC_WRITE_DONE,))))
+            parts = P.Reassembler()
+            while True:
+                while not self._notes:
+                    yield _Wait((_IRQ_GATTC_NOTIFY,))
+                got, w, i, part, last, data = P.parse_frame(self._notes.pop(0))
+                if (w, i) != (which, rid):
+                    continue                                  # a late answer to something earlier
+                if got == P.ANS_ACK:
+                    return b""
+                if got == P.ANS_ERR:
+                    raise _Refused(data[0] if data else 0)
+                try:
+                    whole = parts.feed(got, w, i, part, last, data)
+                except ValueError:
+                    if attempt + 1 == tries:
+                        raise
+                    self._log("[BLE] a part of the answer was lost: asking again")
+                    break
+                if whole is not None:
+                    return whole
 
 
 def _check_write(answer):

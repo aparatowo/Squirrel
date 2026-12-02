@@ -9,6 +9,7 @@ import os
 import time
 import nuts
 from boot_log import log
+from hw.power import room
 from hw.buzzer import signal
 from hw.led import signal as led_signal
 from timeutil import days_from_civil, civil_from_days, weekday_from_days, weekday as weekday_of, wire_time, wire_now
@@ -64,6 +65,8 @@ class DayCounter:
         try:
             with open(self._path) as f:
                 for line in f:
+                    if not lines & 31:
+                        room()                      # (a sync reads this with the collector off)
                     key, _sep, n = line.strip().partition(",")
                     try:
                         n = int(n)
@@ -142,6 +145,8 @@ class EventLog:
         try:
             with open(self._path) as f:
                 for line in f:
+                    if not len(out) & 31:
+                        room()                      # (a sync reads this with the collector off)
                     parts = line.strip().split(",")
                     if len(parts) == 3 and parts[2] in self.RESULTS:
                         try:

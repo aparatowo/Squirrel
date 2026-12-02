@@ -17,6 +17,7 @@
 import os
 import time
 from boot_log import log
+from hw.power import room
 from timeutil import days_from_civil, civil_from_days, weekday_from_days
 
 _SAVE_INTERVAL_MS = 5 * 60 * 1000       # what a sudden restart can lose at most
@@ -262,6 +263,8 @@ class FocusTimer:
         try:
             with open(self._file, "r") as f:
                 for line in f:
+                    if not lines & 31:
+                        room()                      # (a sync reads this with the collector off)
                     line = line.strip()
                     if not line:
                         continue
