@@ -81,7 +81,7 @@ PORTS_DIR = "ports"                  # ports/<name>/port.toml + board.py
 DEFAULT_PORT = "cardputer_adv"
 FEATURES_FILE = "features.toml"
 PORT_CONFIG = "port_config.py"       # generated from the port's port.toml; frozen with the app
-_NOT_HARDWARE = ("port", "features")    # sections of port.toml that are not a piece of hardware
+_NOT_HARDWARE = ("port", "features", "build")    # sections of port.toml that are not a piece of hardware
 
 # never frozen: this tool, the launcher that lives on the flash, helper scripts
 EXCLUDE_FILES = {"build_firmware.py", "verify_device.py", "main.py", "main_flash.py", "setup.py", "conftest.py",
@@ -91,7 +91,7 @@ IDF_WANTED = "v5.4.2"
 IDF_URL = "https://github.com/espressif/esp-idf.git"
 # Python modules that exist on a PC only: a file importing one of them is a PC-side script, not device code
 PC_ONLY = set("PIL fontTools numpy subprocess argparse shutil glob pathlib tempfile unittest pytest tkinter".split())
-EXCLUDE_DIRS = {"tools", "archive", "firmware_patches", "fonts", "device", "tests", "test", "dist", "firmware", "docs", "vendor",
+EXCLUDE_DIRS = {"tools", "extras", "archive", "firmware_patches", "fonts", "device", "tests", "test", "dist", "firmware", "docs", "vendor",
                 "__pycache__", ".git", ".build", ".idea", ".vscode", "venv", ".venv"}
 # modules that exist in the firmware or in MicroPython itself (an import of anything else that is not in the
 # sources is only a warning: we cannot list every module of the firmware)
@@ -233,7 +233,7 @@ def flatten_port(port):
             else:
                 out.append((_const_name(path + [key]), tuple(value) if isinstance(value, list) else value))
 
-    walk({k: v for k, v in port.items() if k != "features"}, [])
+    walk({k: v for k, v in port.items() if k not in ("features", "build")}, [])
     return out
 
 
@@ -1032,6 +1032,16 @@ def load_config(args):
             raise BuildError(f"--partitions {PARTITIONS}: not a file")
     whole = load_port(port)
     info = whole.get("port", {})
+    build = whole.get("build", {})                          # what the port freezes beside the app by default (the Cardputer ADV: Sound & games, extras/)
+    if build and not EXTRA_DIRS and not PARTITIONS and not getattr(args, "no_port_extras", False):
+        EXTRA_DIRS = [os.path.abspath(os.path.join(HERE, d)) for d in build.get("extra", [])]
+        for d in EXTRA_DIRS:
+            if not os.path.exists(d):
+                raise BuildError(f"{PORTS_DIR}/{port}/port.toml [build] extra {d}: not a folder or a file")
+        if build.get("partitions"):
+            PARTITIONS = os.path.abspath(os.path.join(HERE, PORTS_DIR, port, build["partitions"]))
+            if not os.path.isfile(PARTITIONS):
+                raise BuildError(f"{PORTS_DIR}/{port}/port.toml [build] partitions {PARTITIONS}: not a file")
     update = getattr(args, "update_repo", False)
     if info.get("firmware") == MP_RECIPE:
         repo = args.repo or cfg.get("mp_repo") or MP_REPO
@@ -1248,6 +1258,17 @@ def cmd_install_idf(args):
     return 0
 
 
+def check_extras_imports(stage_dir):
+    """With Sound & games in the stage: does every one of its modules find what it imports (tools/check_image_imports.py)?  A module the image lacks
+    would only show on the device, as an [EXT] error in the log."""
+    if not os.path.isdir(os.path.join(stage_dir, "soundmix_gen")):
+        return
+    r = subprocess.run([sys.executable, os.path.join(HERE, "tools", "check_image_imports.py"), stage_dir], capture_output=True, text=True)
+    say("extras     : " + (r.stdout.strip() or r.stderr.strip()))
+    if r.returncode:
+        raise BuildError("a module of Sound & games imports one the image does not have (see above)")
+
+
 def cmd_stage_only(args):
     c = load_config(args)
     staged = prepare_sources(HERE, exclude=c["exclude"], prefer=c["prefer"], port=c["port"])
@@ -1255,6 +1276,7 @@ def cmd_stage_only(args):
     stage_dir = os.path.join(STATE, "stage")
     files = stage(staged, stage_dir, build_id, HERE)
     say(f"staged {len(files)} modules + sq_info.py in {stage_dir}")
+    check_extras_imports(stage_dir)
     try:
         mc = find_mpy_cross(c["repo"] if c["recipe"] == MP_RECIPE else locate_repo(c["repo"]))
     except BuildError:
@@ -1411,6 +1433,7 @@ def cmd_build(args):
     build_id = time.strftime("%Y%m%d-%H%M")
     stage_dir = os.path.join(STATE, "stage")
     files = stage(staged, stage_dir, build_id, HERE)
+    check_extras_imports(stage_dir)
 
     mc = find_mpy_cross(repo)
     if not mc:
@@ -2045,6 +2068,7 @@ def main(argv=None):
     ap.add_argument("--allow-any-idf", action="store_true", help="build even with an ESP-IDF that is not 5.4.x (not for --setup)")
     ap.add_argument("--exclude", action="append", metavar="FILE", help="leave this file out of the firmware (repeatable)")
     ap.add_argument("--extra", action="append", metavar="DIR", help="freeze this folder too, as a package named after it, or this .py file as a module at the root (repeatable; or \"extra\" in build_config.json)")
+    ap.add_argument("--no-port-extras", action="store_true", help="leave out what the port's port.toml [build] freezes beside the app (Squirrel! alone, the original partition table)")
     ap.add_argument("--partitions", metavar="CSV", help="a partition table for the generated board (or \"partitions\" in build_config.json): when the frozen code outgrows the app partition")
     ap.add_argument("--main", metavar="FILE", help="the launcher that becomes /flash/main.py instead of device/main.py (or \"main\" in build_config.json)")
     ap.add_argument("--prefer", choices=("newer", "flat", "screens"), help="which copy to freeze when a screen module exists twice with different content")

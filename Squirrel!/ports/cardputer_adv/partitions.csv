@@ -1,0 +1,9 @@
+# Name,   Type, SubType, Offset,  Size, Flags
+# The Cardputer's 8 MB layout (m5stack/partitions_8mb.csv) with a bigger app partition: Squirrel! and soundmix frozen together need 5.2 MB, the original has 5.06 MB.
+# The `sys` partition (UIFlow's /system: the fonts, ~200 KB used) gives up 576 KB, and `vfs` (/flash: main.py, the Bluetooth keys, settings) keeps its place, so a
+# flash with this table leaves the files of /flash alone.
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 0x5A0000,
+sys,      data, fat,     0x5B0000, 0x70000,
+vfs,      data, fat,     0x620000, 0x1df000,

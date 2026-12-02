@@ -118,3 +118,7 @@ wake_pins   = [11]                          # light sleep ends on a key (the key
                                             # wake source its pad is switched to the RTC, where the pull-up is gone - it
                                             # floated, read as pressed and started the quick recorder (2026-10-21)
 slow_cpu_hz = 80_000_000                    # the CPU while the screen is dimmed and nothing is going on
+
+[build]                                     # frozen beside the app (not hardware; build_firmware.py --no-port-extras leaves it out)
+extra      = ["extras/soundmix_gen", "extras/soundmix_app", "extras/squirrel_ext.py"]     # Sound & games: Ambient, Nature, Tilt games (extras/README.md)
+partitions = "partitions.csv"               # the app partition 5.06 -> 5.63 MB for them; /flash keeps its place

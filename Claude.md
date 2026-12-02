@@ -39,6 +39,7 @@ hw/, ui/                            device-independent hardware logic; touch wid
 screens/                            the screens
 ble/                                the Bluetooth sync (protocol, merge, peripheral = node, central = boss, auth, auto)
 tools/                              tests, simulator, hardware tests, i18n, fonts, the Web Bluetooth page
+extras/                             Sound & games (the Cardputer ADV's port.toml [build]): soundmix_gen, soundmix_app, squirrel_ext.py
 build_firmware.py                   builds and flashes the images (docs/implementation/en/building.md)
 ```
 

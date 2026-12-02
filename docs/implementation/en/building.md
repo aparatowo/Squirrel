@@ -118,6 +118,8 @@ X`, restore it before committing. A build always writes its own.
 
 ## 6a. More than Squirrel! in one image
 
+**The Cardputer ADV already does this:** its `port.toml` has a `[build]` section that freezes **Sound & games** (`Squirrel!/extras/`: Ambient, Nature, the Tilt games) and gives it a bigger app partition (`ports/cardputer_adv/partitions.csv`), so a plain `python3 build_firmware.py` builds the whole image; `--no-port-extras` builds Squirrel! alone. Giving `--extra` or `--partitions` (or `"extra"` / `"partitions"` in `build_config.json`) replaces the port's choice. See `Squirrel!/extras/README.md`.
+
 A second program can be frozen into the same firmware, so that one `.bin` carries both and its code takes no heap (frozen code stays in the flash):
 
 ```bash
@@ -126,7 +128,7 @@ python3 build_firmware.py --extra ../other/package --extra ../other/squirrel_ext
 
 - `--extra DIR` freezes the folder as a package named after it (`import package.module`); `--extra FILE.py` freezes one module at the root. Repeatable, or `"extra"` in `build_config.json`. `--exclude NAME.py` leaves out the files that are only for the PC.
 - **A menu entry for it:** a module named `squirrel_ext` at the root with `TITLE` and `ENTRIES = [(label, function)]` adds that menu to Squirrel!'s main menu (`menu_tree.py` looks for the module; without it nothing changes). Each function takes over the screen, the keyboard and the speaker until it returns; `SquirrelApp.run_external` stretches the watchdog meanwhile, puts the screen right afterwards and logs `[EXT] start / back / error`. A program that fails is logged, not fatal.
-- `--partitions CSV`: another partition table for the generated board, when the frozen code outgrows the app partition (5.06 MB). Squirrel! 3.0 with soundmix needs 5.2 MB; the table soundmix uses takes 576 KB from the `sys` partition (`/system`: ~200 KB used) and leaves `vfs` (`/flash`) where it was, so **a flash with it keeps the files of `/flash`** (Bluetooth keys, settings). Delete `m5stack/build-*/sdkconfig` of the generated board once after changing the table (the build keeps the old one).
+- `--partitions CSV`: another partition table for the generated board, when the frozen code outgrows the app partition (5.06 MB). Squirrel! 3.0 with Sound & games needs 5.2 MB; the Cardputer ADV's table takes 576 KB from the `sys` partition (`/system`: ~200 KB used) and leaves `vfs` (`/flash`) where it was, so **a flash with it keeps the files of `/flash`** (Bluetooth keys, settings). Delete `m5stack/build-*/sdkconfig` of the generated board once after changing the table (the build keeps the old one).
 - `--main FILE`: another launcher to become `/flash/main.py`.
 - Check what the image really has: a module that is left out but imported is an `ImportError` inside the program, which Squirrel! logs as `[EXT] error`.
 

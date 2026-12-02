@@ -116,6 +116,8 @@ commitem. Build zawsze zapisuje własny.
 
 ## 6a. Coś więcej niż Squirrel! w jednym obrazie
 
+**Cardputer ADV już tak robi:** jego `port.toml` ma sekcję `[build]`, która mrozi **Dźwięki i gry** (*Sound & games*, `Squirrel!/extras/`: Ambient, Nature, gry Tilt) i daje im większą partycję aplikacji (`ports/cardputer_adv/partitions.csv`), więc zwykłe `python3 build_firmware.py` buduje cały obraz; `--no-port-extras` buduje samo Squirrel!. Podanie `--extra` albo `--partitions` (lub `"extra"` / `"partitions"` w `build_config.json`) zastępuje wybór portu. Więcej: `Squirrel!/extras/README.md`.
+
 Drugi program można wmrozić w to samo firmware, żeby jeden `.bin` niósł oba, a jego kod nie zajmował sterty (wmrożony kod zostaje we flashu):
 
 ```bash
@@ -124,7 +126,7 @@ python3 build_firmware.py --extra ../inny/pakiet --extra ../inny/squirrel_ext.py
 
 - `--extra KATALOG` mrozi folder jako pakiet o jego nazwie (`import pakiet.modul`); `--extra PLIK.py` mrozi jeden moduł w korzeniu. Można powtarzać, albo `"extra"` w `build_config.json`. `--exclude NAZWA.py` pomija pliki tylko dla PC.
 - **Wpis w menu:** moduł `squirrel_ext` w korzeniu z `TITLE` i `ENTRIES = [(etykieta, funkcja)]` dodaje to menu do głównego menu Squirrel! (`menu_tree.py` szuka tego modułu; bez niego nic się nie zmienia). Każda funkcja przejmuje ekran, klawiaturę i głośnik, aż wróci; `SquirrelApp.run_external` rozciąga w tym czasie watchdog, po powrocie przywraca ekran i zapisuje w logu `[EXT] start / back / error`. Program, który się wykrzaczy, trafia do logu i nie przerywa Squirrel!.
-- `--partitions CSV`: inna tablica partycji dla generowanej płytki, gdy wmrożony kod przerasta partycję aplikacji (5,06 MB). Squirrel! 3.0 z soundmix potrzebuje 5,2 MB; tablica soundmix zabiera 576 KB partycji `sys` (`/system`: ok. 200 KB zajęte) i zostawia `vfs` (`/flash`) na miejscu, więc **wgranie z nią zachowuje pliki `/flash`** (klucze Bluetooth, ustawienia). Po zmianie tablicy skasuj raz `m5stack/build-*/sdkconfig` generowanej płytki (budowanie trzyma stary).
+- `--partitions CSV`: inna tablica partycji dla generowanej płytki, gdy wmrożony kod przerasta partycję aplikacji (5,06 MB). Squirrel! 3.0 z *Sound & games* potrzebuje 5,2 MB; tablica Cardputera ADV zabiera 576 KB partycji `sys` (`/system`: ok. 200 KB zajęte) i zostawia `vfs` (`/flash`) na miejscu, więc **wgranie z nią zachowuje pliki `/flash`** (klucze Bluetooth, ustawienia). Po zmianie tablicy skasuj raz `m5stack/build-*/sdkconfig` generowanej płytki (budowanie trzyma stary).
 - `--main PLIK`: inny launcher jako `/flash/main.py`.
 - Sprawdź, co obraz naprawdę ma: moduł pominięty, ale importowany, to `ImportError` wewnątrz programu, który Squirrel! zapisuje jako `[EXT] error`.
 
