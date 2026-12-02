@@ -20,6 +20,9 @@ cases = [
     ("record", P.SET_TODO, {"id": 4, "t": "Zadzwonić", "done": True, "e": 1, "c": 2},
      P.pack_record(P.SET_TODO, {"id": 4, "t": "Zadzwonić", "done": True, "e": 1, "c": 2})),
     ("record", P.SET_NOTES, note, P.pack_record(P.SET_NOTES, note)),
+    ("record", P.SET_MIND, {"id": 10, "t": "Zadzwonić do mamy", "e": 4},
+     P.pack_record(P.SET_MIND, {"id": 10, "t": "Zadzwonić do mamy", "e": 4})),
+    ("record", P.SET_MIND, {"id": 11, "e": 6, "del": True}, P.pack_record(P.SET_MIND, {"id": 11, "e": 6, "del": True})),
     ("record", P.SET_STATS, {"day": "2026-10-12", "k": "focus_min", "n": 95},
      P.pack_record(P.SET_STATS, {"day": "2026-10-12", "k": "focus_min", "n": 95})),
     ("record", P.SET_EVENTS, {"r": 1, "at": 1760259600, "res": "missed"},
@@ -65,6 +68,7 @@ const f0 = P.parseFrame(bin(v.frames.hex[0]));
 if (!(f0.code === 3 && f0.which === 9 && f0.id === 9 && f0.part === 0 && !f0.last)) fail("parse frame", f0, "PUT 9 9 0");
 if (P.checklistItems("Zakupy\n> mleko\n  >chleb\nopis\n>") .join() !== "mleko,chleb") fail("checklist", "", "");
 if (P.nextId([{id: 1}, {id: 7 << 13 | 4}], 7) !== (7 << 13 | 5)) fail("nextId", "", "");
+if (P.slotOf(3 << 13 | 9) !== 3) fail("slotOf", "", "");
 (async () => {
   const a = v.auth, key = await P.pairKey(a.code, bin(a.head), bin(a.node));
   if (hex(key) !== a.key) fail("pair key", hex(key), a.key);

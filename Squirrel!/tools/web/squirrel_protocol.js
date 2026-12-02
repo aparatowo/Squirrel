@@ -148,8 +148,10 @@
   function packEvent(ev) { return new Writer().u16(ev.r).u32(ev.at).u8(EVENT_RESULTS.indexOf(ev.res)).bytes(); }
   function readEvent(rd) { const r = rd.u16(), at = rd.u32(), res = rd.u8(); return { r, at, res: EVENT_RESULTS[res] }; }
 
-  const PACK = { [SET.ROUTINES]: packRoutine, [SET.TODO]: packTodo, [SET.NOTES]: packNote, [SET.STATS]: packStat, [SET.EVENTS]: packEvent };
-  const READ = { [SET.ROUTINES]: readRoutine, [SET.TODO]: readTodo, [SET.NOTES]: readNote, [SET.STATS]: readStat, [SET.EVENTS]: readEvent };
+  const PACK = { [SET.ROUTINES]: packRoutine, [SET.TODO]: packTodo, [SET.NOTES]: packNote, [SET.MIND]: packNote, [SET.STATS]: packStat,
+    [SET.EVENTS]: packEvent };
+  const READ = { [SET.ROUTINES]: readRoutine, [SET.TODO]: readTodo, [SET.NOTES]: readNote, [SET.MIND]: readNote, [SET.STATS]: readStat,
+    [SET.EVENTS]: readEvent };
   const INLINE = [SET.STATS, SET.EVENTS];
 
   function packRecord(which, r) { return PACK[which](r); }
@@ -211,7 +213,8 @@
 
   // ---------------------------------------------------------------------------------------------- ids
   const COUNTER_BITS = 13;
-  function nextId(records, slot = 0) {
+  const slotOf = (id) => id >> COUNTER_BITS;
+  function nextId(records, slot = 0) {             // records: every id the device has, its tombstones too (an id is not given out again)
     let top = 0;
     for (const r of records) if (r.id >> COUNTER_BITS === slot) top = Math.max(top, r.id & ((1 << COUNTER_BITS) - 1));
     return slot << COUNTER_BITS | (top + 1);
@@ -223,7 +226,7 @@
   const api = {
     UUID, SET, CMD, ANS, ERR, CAPS, NONCE_LEN, randomBytes, pairKey, confirmProof, sessionProof, Writer, Reader, wireNow, dayKey, dayNumber,
     packInfo, unpackInfo, packTime, unpackTime, packSettings, unpackSettings,
-    packRecord, unpackRecord, packList, unpackList, stateTime, frames, parseFrame, nextId, checklistItems,
+    packRecord, unpackRecord, packList, unpackList, stateTime, frames, parseFrame, nextId, slotOf, checklistItems,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SquirrelProtocol = api;
