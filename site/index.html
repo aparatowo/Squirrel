@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squirrel!</title>
+<meta name="description" content="A calm, offline notes / To-Do / routines assistant for people with ADHD, on the M5Stack Cardputer and the LilyGo T-Watch.">
+<link rel="icon" type="image/png" href="img/head.png">
+<style>
+  :root {
+    --orange: #e8701a;
+    --orange-dark: #b9520c;
+    --brown: #5a2a0c;
+    --text: #2b2420;
+    --muted: #6d625a;
+    --line: #ece4dc;
+    --soft: #fbf6f1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  a { color: var(--orange-dark); }
+  a:hover { color: var(--brown); }
+  header { text-align: center; }
+  header img { width: 260px; max-width: 70%; height: auto; }
+  .tagline { font-size: 1.15rem; margin: 16px auto 8px; max-width: 34em; }
+  .sub { color: var(--muted); margin: 0 auto; max-width: 38em; }
+  nav { margin: 24px 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+  nav a { text-decoration: none; font-weight: 600; }
+  h2 {
+    margin: 48px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--orange);
+    color: var(--brown);
+    font-size: 1.4rem;
+  }
+  h3 { margin: 28px 0 8px; color: var(--brown); font-size: 1.1rem; }
+  .shots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin-top: 28px; }
+  .shots img { max-width: 100%; height: auto; border-radius: 6px; }
+  .features { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 24px; }
+  .features li { padding: 6px 0; }
+  .features b { color: var(--brown); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); color: var(--brown); font-weight: 600; }
+  kbd {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid #d9cfc6;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--soft);
+    font: 600 0.85em/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+  .note { color: var(--muted); font-size: 0.93rem; }
+  .docs td:first-child { font-weight: 600; }
+  .docs td a { margin-right: 10px; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <img src="img/squirrel_logo.png" alt="Squirrel! logo: a squirrel curled into the letter S, holding an acorn">
+  <p class="tagline"><b>A big-hearted, fluffy-tailed electronic assistant that fits in your pocket - and on your wrist.</b></p>
+  <p class="sub">Notes, To-Dos and routines for people with ADHD, time blindness and executive dysfunction.
+    No phone, no internet, no cloud, no AI - and no red streaks when you miss a day.</p>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#shortcuts">Keys and buttons</a>
+    <a href="#docs">Documentation</a>
+    <a href="https://github.com/aparatowo/Squirrel">GitHub</a>
+  </nav>
+  <div class="shots">
+    <img src="img/cardputer-clock.png" width="360" alt="The clock on the Cardputer">
+    <img src="img/twatch-clock.png" width="240" alt="The clock on the T-Watch">
+  </div>
+</header>
+
+<section id="features">
+<h2>Features</h2>
+<ul class="features">
+  <li>🕐 <b>Clock</b> - big digits, the battery and today's focus as bars around it</li>
+  <li>✅ <b>To-Dos and checklists</b> - lines with <code>&gt;</code> become items to tick</li>
+  <li>📋 <b>Text notes</b> - plain <code>.txt</code> files on the SD card</li>
+  <li>🧠 <b>Mind dump</b> - a thought out of your head in seconds</li>
+  <li>🎙️ <b>Voice notes</b> - record with one button, play back with a boost</li>
+  <li>🏆 <b>Success journal</b> - one list a day of what went well</li>
+  <li>🔄 <b>Routines</b> - recurring reminders with no streak to lose</li>
+  <li>🦅 <b>Cuckoo clock</b> - a quiet signal every hour or quarter</li>
+  <li>🍅 <b>Pomodoro and training</b> - running in the background</li>
+  <li>⏳ <b>Hourglass</b> - a plain countdown that rings at the end</li>
+  <li>🥁 <b>Metronome</b> and 🫁 <b>breathing</b> exercises</li>
+  <li>📊 <b>Statistics</b> - a quiet picture of your last 7 days</li>
+  <li>🔗 <b>Bluetooth sync</b> - between your Cardputers and watches</li>
+  <li>🔕 <b>Silent mode</b> - sound, buzzer and LED quiet when you choose</li>
+  <li>🔠 <b>Large text</b> - letters one and a half times as big</li>
+  <li>🌍 <b>English, Polski, Français, Deutsch</b></li>
+</ul>
+<p class="note">Devices: <b>M5Stack Cardputer ADV</b> (the main one, with a keyboard), <b>LilyGo T-Watch 2020 V3</b>;
+  experimental: the first M5Stack Cardputer and ESP32-S3 smartwatches.
+  Every screen described: <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/en/features.md">features</a>.</p>
+</section>
+
+<section id="shortcuts">
+<h2>Keys and buttons</h2>
+<p class="note">Cardputer keys and watch gestures. <kbd>DEL</kbd> is <kbd>FN</kbd> + <kbd>Backspace</kbd>.
+  All of them: <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/en/shortcuts.md">shortcuts and navigation</a>.</p>
+
+<h3>Everywhere</h3>
+<div class="table-wrap"><table>
+  <tr><th>Cardputer</th><th>Watch</th><th>What it does</th></tr>
+  <tr><td><kbd>UP</kbd> / <kbd>DOWN</kbd></td><td>swipe up / down</td><td>move in a list, scroll a text</td></tr>
+  <tr><td><kbd>ENTER</kbd> or <kbd>RIGHT</kbd></td><td>tap</td><td>open, choose, confirm</td></tr>
+  <tr><td><kbd>ESC</kbd> or <kbd>LEFT</kbd></td><td>swipe right, tap the title, side button</td><td>back</td></tr>
+  <tr><td><kbd>G0</kbd> held 0.5 s</td><td>-</td><td>quick voice recorder; held again saves</td></tr>
+  <tr><td><kbd>DEL</kbd> three times</td><td>-</td><td>delete the note, To-Do or recording on screen</td></tr>
+</table></div>
+
+<h3>On the clock</h3>
+<div class="table-wrap"><table>
+  <tr><th>Cardputer</th><th>Watch</th><th>What it does</th></tr>
+  <tr><td>any other key</td><td>tap</td><td>the main menu</td></tr>
+  <tr><td><kbd>OPT</kbd></td><td>double tap / triple tap</td><td>start / pause the focus timer</td></tr>
+  <tr><td><kbd>Aa</kbd></td><td>swipe down</td><td>quick Bluetooth sync</td></tr>
+  <tr><td><kbd>CTRL</kbd>, then <kbd>T</kbd> / <kbd>N</kbd> / <kbd>J</kbd></td><td>-</td><td>a new To-Do / a new note / today's success journal</td></tr>
+  <tr><td><kbd>TAB</kbd></td><td>-</td><td>the TAB menu: <kbd>M</kbd> Mind dump, <kbd>T</kbd> To-Dos, <kbd>N</kbd> notes, <kbd>J</kbd> journal, <kbd>V</kbd> voice notes, <kbd>S</kbd> sync</td></tr>
+</table></div>
+
+<h3>Reading and writing</h3>
+<div class="table-wrap"><table>
+  <tr><th>Screen</th><th>Keys</th></tr>
+  <tr><td>To-Do list</td><td><kbd>OPT</kbd> done / not done (watch: long press); the first row <i>+ [New item]</i> creates one</td></tr>
+  <tr><td>Viewer</td><td><kbd>UP</kbd> / <kbd>DOWN</kbd> scroll, <kbd>RIGHT</kbd> the next one, <kbd>ENTER</kbd> edit, <kbd>ESC</kbd> back</td></tr>
+  <tr><td>Checklist</td><td><kbd>OPT</kbd> tick / untick (watch: tap), <kbd>ENTER</kbd> edit the list</td></tr>
+  <tr><td>Editor</td><td><kbd>FN</kbd> + arrows move the cursor, <kbd>CTRL</kbd>+<kbd>S</kbd> save, <kbd>ESC</kbd> discard</td></tr>
+  <tr><td>Mind dump</td><td><kbd>ENTER</kbd> saves, <kbd>ESC</kbd> twice discards</td></tr>
+  <tr><td>Recorder</td><td><kbd>ENTER</kbd> or <kbd>G0</kbd> start / stop and save, <kbd>ESC</kbd> discards</td></tr>
+  <tr><td>Player</td><td><kbd>ENTER</kbd> pause / play, <kbd>LEFT</kbd> / <kbd>RIGHT</kbd> 10 s, <kbd>UP</kbd> / <kbd>DOWN</kbd> volume</td></tr>
+</table></div>
+
+<h3>Focus tools</h3>
+<div class="table-wrap"><table>
+  <tr><th>Screen</th><th>Keys</th></tr>
+  <tr><td>Pomodoro, Training</td><td><kbd>ENTER</kbd> start / pause, <kbd>DEL</kbd> stop, <kbd>ESC</kbd> leave (it keeps running)</td></tr>
+  <tr><td>Hourglass</td><td><kbd>UP</kbd> / <kbd>DOWN</kbd> ±1 min, <kbd>LEFT</kbd> / <kbd>RIGHT</kbd> ±5 min, digits type the minutes, <kbd>ENTER</kbd> start / pause</td></tr>
+  <tr><td>Metronome</td><td><kbd>LEFT</kbd> / <kbd>RIGHT</kbd> interval, <kbd>UP</kbd> / <kbd>DOWN</kbd> volume, <kbd>S</kbd> beep / click, <kbd>ENTER</kbd> start / stop</td></tr>
+  <tr><td>Breathing</td><td><kbd>LEFT</kbd> / <kbd>RIGHT</kbd> the exercise, <kbd>ENTER</kbd> start / stop</td></tr>
+  <tr><td>Statistics</td><td><kbd>-</kbd> takes 15 minutes back, <kbd>DEL</kbd> twice zeroes today, <kbd>LEFT</kbd> / <kbd>RIGHT</kbd> which device</td></tr>
+  <tr><td>A routine is due</td><td><kbd>OPT</kbd> done, <kbd>DEL</kbd> skip; no answer for 30 s = it comes back later</td></tr>
+</table></div>
+<p class="note">On the watch every focus screen has its own buttons (<i>Start</i>, <i>Pause</i>, <i>−</i>, <i>+</i> ...), and a tap on the title goes back.</p>
+</section>
+
+<section id="docs">
+<h2>Documentation</h2>
+<div class="table-wrap"><table class="docs">
+  <tr><th>Guide</th><th>Languages</th></tr>
+  <tr><td>Getting started</td><td>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/en/getting-started.md">English</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/pl/getting-started.md">Polski</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/fr/getting-started.md">Français</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/de/getting-started.md">Deutsch</a></td></tr>
+  <tr><td>Features</td><td>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/en/features.md">English</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/pl/features.md">Polski</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/fr/features.md">Français</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/de/features.md">Deutsch</a></td></tr>
+  <tr><td>Shortcuts and navigation</td><td>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/en/shortcuts.md">English</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/pl/shortcuts.md">Polski</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/fr/shortcuts.md">Français</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/de/shortcuts.md">Deutsch</a></td></tr>
+  <tr><td>Bluetooth sync</td><td>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/en/bluetooth.md">English</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/pl/bluetooth.md">Polski</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/fr/bluetooth.md">Français</a>
+    <a href="https://github.com/aparatowo/Squirrel/blob/main/docs/guides/de/bluetooth.md">Deutsch</a></td></tr>
+  <tr><td>Release notes</td><td><a href="https://github.com/aparatowo/Squirrel/blob/main/docs/releases/README.md">all versions</a></td></tr>
+  <tr><td>For developers</td><td><a href="https://github.com/aparatowo/Squirrel/blob/main/docs/README.md">all the documents</a> (building, ports, data format, testing)</td></tr>
+</table></div>
+<p class="note">The Web Bluetooth page (Chrome or Edge): <a href="ble/">open it here</a>.</p>
+</section>
+
+<footer>
+  Squirrel! runs on MicroPython. Open source, MIT licence - Rafał Nitychoruk (Ijon Tichy).
+  <a href="https://github.com/aparatowo/Squirrel">github.com/aparatowo/Squirrel</a>
+</footer>
+
+</main>
+</body>
+</html>

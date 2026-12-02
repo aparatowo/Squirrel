@@ -4,7 +4,9 @@
 Edge on Android, Windows, macOS or Linux (not Safari / iOS, not Firefox).
 
 - **Connected to the boss** (Cardputer: *Settings → Bluetooth → Be visible*): everything can be edited — To-Dos and
-  their `>` checklists, routines, notes, settings, and the device's time from the phone.
+  their `>` checklists, routines, notes, Mind dump thoughts, settings, and the device's time from the phone. A
+  Cardputer that syncs with another one takes that one's routines as they are: there the page switches them on / off
+  and edits only the routines made on it. New records get ids in the device's own slot, never one already used.
 - **Connected to a node** (watch: *Settings → Bluetooth*): ticking To-Dos and checklist items, routines on / off,
   settings and the time; the content of To-Dos and routines belongs to the boss.
 
@@ -32,7 +34,8 @@ Chrome treats as secure too.
 - **On a phone (Android):** Chrome does not open local HTML files, so the page has to come from an `https://` address -
   any static hosting will do, no server of your own. For GitHub Pages the repository has a workflow ready,
   `.github/workflows/web-page.yml`: switch Pages on (*Settings → Pages → Source: GitHub Actions*) and run it (*Actions →
-  Web Bluetooth page → Run workflow*); the page is then at `https://<user>.github.io/<repository>/`.
+  Web page → Run workflow*); the page is then at `https://<user>.github.io/<repository>/ble/` (the project page is
+  at `https://<user>.github.io/<repository>/`).
 - `python3 -m http.server 8000` in this folder and `http://localhost:8000/squirrel_ble.html` also work, if you prefer.
 
 ## For developers
