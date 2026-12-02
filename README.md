@@ -53,6 +53,7 @@ Screen by screen: [features](docs/guides/en/features.md) · the keys: [shortcuts
 |---|---|
 | **M5Stack Cardputer ADV** | the pocket computer with a keyboard - the main Squirrel!, where you write |
 | **LilyGo T-Watch 2020 V3** | on your wrist: reads and ticks what the Cardputer gives it, routines and timers, vibration |
+| **M5Stack Cardputer** (the first one) | *experimental*, not yet tried on a device: the same Squirrel! as on the ADV, without the buzzer |
 | **ESP32-S3 smartwatches** | *experimental*, not yet tried on a device |
 
 ## Getting started
@@ -63,6 +64,7 @@ cd "Squirrel/Squirrel!"
 python3 build_firmware.py --install-idf                     # once
 python3 build_firmware.py --flash /dev/ttyACM0              # Cardputer ADV
 python3 build_firmware.py --port twatch2020_v3 --flash /dev/ttyACM0     # T-Watch 2020 V3
+python3 build_firmware.py --port cardputer --flash /dev/ttyACM0         # Cardputer (the first one)
 ```
 
 All the steps: [getting started](docs/guides/en/getting-started.md).
@@ -71,7 +73,7 @@ All the steps: [getting started](docs/guides/en/getting-started.md).
 
 - **For users:** [getting started](docs/guides/en/getting-started.md) · [features](docs/guides/en/features.md) ·
   [shortcuts](docs/guides/en/shortcuts.md) · [Bluetooth sync](docs/guides/en/bluetooth.md)
-- **What's new:** [release notes](docs/releases/README.md) - version 2.0: Bluetooth sync, four languages, checklists
+- **What's new:** [release notes](docs/releases/README.md) - version 3.0: two Cardputers that both edit, Sound & games (music, nature, games) in one firmware, voice notes you can hear, large text (before it, 2.0: Bluetooth sync, four languages, checklists)
 - **For developers:** [building](docs/implementation/en/building.md) · [ports](docs/implementation/en/ports.md) ·
   [all the documents](docs/README.md)
 - **Translating:** [Squirrel!/translations](Squirrel!/translations/README.md)

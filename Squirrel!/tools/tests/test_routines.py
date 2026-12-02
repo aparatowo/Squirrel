@@ -1,6 +1,5 @@
 # tools/tests/test_routines.py - routines.json with ids, the device filter and the routine log (CPython)
 import json
-import os
 import sys
 import tempfile
 sys.path.insert(0, ".")
@@ -100,6 +99,21 @@ check("snooze keeps the time", s._snoozed[-1][4] == 8000 and s.export_snoozes()[
 s2 = scheduler.Scheduler(st, Notifier(), None, Cfg(), Counter(), events=ev2)
 s2.import_snoozes([[0, st.items[0], 1]])                       # saved by version 1.x
 check("old snoozes", s2._snoozed[0][4] == 0)
+
+# the default routines of a first start (a Cardputer): only when there is no file yet and its folder is there
+import tempfile as _tf
+_d = _tf.mkdtemp()
+_defaults = ((12, 0, "CHECK TO-DO"), (20, 0, "FILL SUCCESS JOURNAL"))
+first = RoutineStore(_d + "/routines.json", defaults=_defaults)
+check("first start: the defaults", [(r["h"], r["m"], r["t"], r["d"], r["on"]) for r in first.items]
+      == [(12, 0, "CHECK TO-DO", 127, True), (20, 0, "FILL SUCCESS JOURNAL", 127, True)])
+check("first start: saved", [r["t"] for r in RoutineStore(_d + "/routines.json").items] == ["CHECK TO-DO", "FILL SUCCESS JOURNAL"])
+check("next start: not again", len(RoutineStore(_d + "/routines.json", defaults=_defaults).items) == 2)
+with open(_d + "/empty.json", "w") as _f:
+    _f.write("[]")
+check("all deleted by the user: they stay deleted", RoutineStore(_d + "/empty.json", defaults=_defaults).items == [])
+check("no folder (a card not mounted): nothing made", RoutineStore(_d + "/missing/routines.json", defaults=_defaults).items == [])
+check("a watch: no defaults", RoutineStore(_d + "/watch.json").items == [])
 
 print("FAILED: %d" % len(_failed) if _failed else "OK")
 sys.exit(1 if _failed else 0)

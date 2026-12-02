@@ -5,16 +5,18 @@
 # Kept by StorageManager (saving, renaming and deleting a file) and TodoEditor (ticking); read by the Bluetooth sync.
 # A file without an entry (made before 2.0, or copied over USB) has e = c = 0 and gets its id when one is asked for.
 import json
-import os
 from timeutil import wire_now
 
-SYNCED = ("todo", "notes")
+SYNCED = ("todo", "notes", "mind")
+TOMB_KEEP_S = 90 * 86400            # how long a deleted record is remembered (so that the deletion reaches a device that was away)
 
 
 class Meta:
     def __init__(self, folder):
         self._path = folder + "/meta.json"
+        self._tpath = folder + "/tombs.json"      # {"<id>": the time of the deletion}: records that were deleted here (the sync passes the deletion on)
         self._data = None
+        self._tombs = None
 
     def _load(self):
         if self._data is None:
@@ -58,14 +60,54 @@ class Meta:
         self.save()
 
     def forget(self, stem):
-        if self._load().pop(stem, None) is not None:
+        """The file `stem` is gone: its entry goes, and - if it had an id - the deletion is remembered, with the time (a tombstone)."""
+        entry = self._load().pop(stem, None)
+        if entry is not None:
+            if "id" in entry:
+                self.tomb(entry["id"])
             self.save()
+
+    # ---- tombstones: deletions the sync still has to pass on
+    def _tomb_load(self):
+        if self._tombs is None:
+            self._tombs = {}
+            try:
+                with open(self._tpath) as f:
+                    raw = json.loads(f.read())
+                limit = wire_now() - TOMB_KEEP_S
+                for k, t in raw.items():
+                    if t > limit:
+                        self._tombs[int(k)] = int(t)
+            except (OSError, ValueError, AttributeError, TypeError):
+                pass
+        return self._tombs
+
+    def _tomb_save(self):
+        try:
+            with open(self._tpath, "w") as f:
+                f.write(json.dumps({str(k): v for k, v in self._tomb_load().items()}))
+        except OSError as e:
+            print(f"[META] cannot save {self._tpath}: {e}")
+
+    def tombs(self):
+        """{id: deletion time} of the records deleted here."""
+        return dict(self._tomb_load())
+
+    def tomb(self, rid, at=None):
+        """Remember that the record `rid` was deleted (now, or at the time `at` the other device deleted it)."""
+        self._tomb_load()[rid] = wire_now() if at is None else at
+        self._tomb_save()
+
+    def untomb(self, rid):
+        if self._tomb_load().pop(rid, None) is not None:
+            self._tomb_save()
 
     def ids(self, stems, slot=0):
         """{stem: id} for these files; the ones without an id get one now (in `slot`) and the file is saved."""
         from ble.merge import next_id
         data = self._load()
         known = [{"id": e["id"]} for e in data.values() if "id" in e]
+        known += [{"id": rid} for rid in self._tomb_load()]       # (an id of a deleted record is not given out again)
         changed = False
         out = {}
         for stem in stems:
@@ -86,15 +128,9 @@ class Meta:
         return None
 
     def set(self, stem, entry):
-        """Put an entry as it came from the head (id, e, c, items)."""
+        """Put an entry as it came from the other device (id, e, c, items): the record lives, so no tombstone for it."""
         self._load()[stem] = entry
+        if "id" in entry:
+            self.untomb(entry["id"])
         self.save()
 
-    def prune(self, stems):
-        """Forget the entries of files that are gone."""
-        data = self._load()
-        gone = [s for s in data if s not in stems]
-        for s in gone:
-            del data[s]
-        if gone:
-            self.save()

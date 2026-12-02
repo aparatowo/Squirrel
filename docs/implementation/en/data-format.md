@@ -141,7 +141,7 @@ Events are not merged: each has one source (the node); the boss keeps them apart
 ```
 
 `source`: `soft`, `manual`, `rtc`, `ntp`, `peer`. `kind`: `cardputer`, `twatch`, `web` (code 3 is reserved).
-`caps`: `rtc todo routines stats pomodoro breathing cuckoo steps hub notes`. `status` (mode, timer): reserved.
+`caps`: `rtc todo routines stats pomodoro breathing cuckoo steps hub notes mind peer` (`mind`: has a Mind dump; `peer`: edits content itself, synced both ways - bluetooth.md 5a). `status` (mode, timer): reserved.
 
 ### 3.8 Proposal - `proposal` (reserved, a later step)
 
@@ -198,7 +198,7 @@ code  0x10 DATA (the answer to LIST / GET, in parts), 0x11 ACK, 0x12 ERR (data: 
 errors 1 unknown set, 2 a part out of order, 3 too big, 4 bad data, 5 no such record,
        6 not paired (no AUTH_PROVE in this session), 7 a wrong code when pairing
 set   0x01 info (PUT with id = slot: the node joins), 0x03 settings (GET / PUT with id 0; text as above),
-      0x04 routines, 0x05 To-Dos, 0x06 statistics, 0x09 notes, 0x0A events, 0x0B proposals (reserved)
+      0x04 routines, 0x05 To-Dos, 0x06 statistics, 0x09 notes, 0x0A events, 0x0B proposals (reserved), 0x0C Mind dump thoughts (records like notes: `mind/<name>.txt`, `mind/meta.json`)
 ```
 
 Statistics and events have no `id`: the answer to `LIST` holds the records themselves (`stat`: the last 60 days;
@@ -230,3 +230,7 @@ see [bluetooth.md](bluetooth.md) §6.
 | note | `notes/<name>.txt`, `notes/meta.json` (`{name: {id, e}}`) | |
 | stat | `focus/routines.txt`, `focus/todos.txt`, `focus/focus.txt` (seconds -> minutes), steps | `focus/peers/<slot>/` - the other devices' statistics on the boss |
 | settings | `config.txt` | |
+
+Not records (yet): the success journal, `wins/YYYY-MM-DD.txt` (one day: the date, then `-` / `>` lines = things
+done) stays on the device. `focus/focus.txt` may hold negative lines (`2026-10-19,-900`): focus time taken back; a
+day's lines add up, never below zero.

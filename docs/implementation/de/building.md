@@ -116,6 +116,22 @@ Schnelle Hilfe, wenn einem Gerät beim Kompilieren von `.py`-Dateien der Speiche
 Die `port_config.py` neben den Quellen gehört zum Standardport (dem Cardputer); stelle sie nach
 `--gen-port-config --port X` vor dem Commit wieder her. Ein Build schreibt immer seine eigene.
 
+## 6a. Mehr als Squirrel! in einem Image
+
+**Der Cardputer ADV tut das schon:** seine `port.toml` hat einen Abschnitt `[build]`, der **Sound & games** einfriert (`Squirrel!/extras/`: Ambient, Nature, die Tilt-Spiele) und ihm eine größere App-Partition gibt (`ports/cardputer_adv/partitions.csv`); ein einfaches `python3 build_firmware.py` baut also das ganze Image, `--no-port-extras` baut Squirrel! allein. `--extra` oder `--partitions` (oder `"extra"` / `"partitions"` in `build_config.json`) ersetzen die Wahl des Ports. Siehe `Squirrel!/extras/README.md`.
+
+Ein zweites Programm lässt sich in dieselbe Firmware einfrieren: eine `.bin` trägt beide, und sein Code braucht keinen Heap (eingefrorener Code bleibt im Flash):
+
+```bash
+python3 build_firmware.py --extra ../anderes/paket --extra ../anderes/squirrel_ext.py --partitions ../anderes/partitions.csv
+```
+
+- `--extra ORDNER` friert den Ordner als Paket seines Namens ein (`import paket.modul`); `--extra DATEI.py` ein einzelnes Modul an der Wurzel. Wiederholbar, oder `"extra"` in `build_config.json`. `--exclude NAME.py` lässt Dateien nur für den PC weg.
+- **Ein Menüeintrag:** ein Modul `squirrel_ext` an der Wurzel mit `TITLE` und `ENTRIES = [(Beschriftung, Funktion)]` fügt dieses Menü dem Hauptmenü von Squirrel! hinzu (`menu_tree.py` sucht das Modul; ohne es ändert sich nichts). Jede Funktion übernimmt Bildschirm, Tastatur und Lautsprecher, bis sie zurückkehrt; `SquirrelApp.run_external` dehnt dabei den Watchdog, richtet danach den Bildschirm wieder her und schreibt `[EXT] start / back / error` ins Log. Ein Programm, das scheitert, wird protokolliert und beendet Squirrel! nicht.
+- `--partitions CSV`: eine andere Partitionstabelle für das erzeugte Board, wenn der eingefrorene Code die App-Partition (5,06 MB) sprengt. Squirrel! 3.0 mit Sound & games braucht 5,2 MB; die Tabelle des Cardputer ADV nimmt 576 KB von der Partition `sys` (`/system`: ~200 KB belegt) und lässt `vfs` (`/flash`) an seinem Platz, also **bleiben beim Flashen damit die Dateien von `/flash` erhalten** (Bluetooth-Schlüssel, Einstellungen). Nach einer Änderung der Tabelle einmal `m5stack/build-*/sdkconfig` des erzeugten Boards löschen (der Build behält die alte).
+- `--main DATEI`: ein anderer Starter für `/flash/main.py`.
+- Prüfe, was das Image wirklich enthält: ein weggelassenes, aber importiertes Modul ist ein `ImportError` im Programm, den Squirrel! als `[EXT] error` protokolliert.
+
 ## 7. Patches an der Firmware
 
 Die Firmware wird nur durch Patches geändert, die im Repository liegen und als Stapel auf eine temporäre Kopie
@@ -140,5 +156,5 @@ angewendet werden:
 | `CFG_TUD_CDC_EP_BUFSIZE undeclared` | nicht passende TinyUSB-Komponenten: `espressif/tinyusb` in `m5stack/main/idf_component.yml` auf `0.15.0~10` festlegen, dann `--reset-deps` |
 | `Cannot stat .../firmware_info.py` | das Skript erzeugt sie vor dem Build für das Basis-Board; wenn das scheitert, sagt es, was zu prüfen ist (`--allow-missing` überspringt die Prüfung) |
 | Flashen scheitert | Thonny schließen; Cardputer: G0 beim Einstecken halten; Linux: `sudo usermod -aG dialout $USER` und neu anmelden |
-| keine App nach dem Flashen | `--setup-device PORT`; `/flash/main.py` prüfen |
+| keine App nach dem Flashen | seit 3.0 schreibt die Firmware `/flash/main.py` beim ersten Start selbst (komplettes Image aus M5Burner, gelöschter Chip); sonst `--setup-device PORT`; `/flash/main.py` prüfen |
 | etwas anderes | die ganze Ausgabe steht in `.build/make.log`; `--diagnose` erkennt die bekannten Fälle |

@@ -44,6 +44,19 @@ The code is needed only once. A device that has not paired gets nothing and chan
 
 <img src="../../../shots/cardputer/en/quick-sync.png" width="360">
 
+## Two Cardputers
+
+Both can create and edit **To-Dos, notes and Mind dump thoughts**: the **later edit wins** - on either side - and a deletion goes to the other device unless
+the record was edited after it was deleted. The first Cardputer (the one you use as the boss) syncs the second one like a watch, but both ways:
+
+1. On the second Cardputer: *Settings → Bluetooth → Be visible*.
+2. On the boss: *Settings → Bluetooth → Add device*, pick it, type the 6 digits it shows.
+3. Sync as usual (**Aa** on the clock). Everything that exists on one side appears on the other.
+
+What stays apart: routines (the boss writes them), **voice notes** and the success journal (each device keeps its own). Because "later" is read from the
+clocks, give both Cardputers the right time first (*Settings → Time and date*; a sync also copies the better clock to the other device).
+The second Cardputer must be visible during a sync; it does not wake up by itself like a watch.
+
 ## Statistics of every device
 
 The Cardputer keeps the statistics each device reported: in *Focus tools → Statistics*, LEFT / RIGHT shows this

@@ -1,5 +1,4 @@
 # tools/tests/test_checklist.py - checklists (">" items) in todo_editor.py (CPython, from the folder with squirrel_app.py)
-import os
 import sys
 import tempfile
 sys.path.insert(0, ".")

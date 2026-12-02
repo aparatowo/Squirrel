@@ -12,6 +12,13 @@ The 'classic' 5x7 font of the **Adafruit GFX Library** (`glcdfont.c`, https://gi
 Copyright (c) 2012 Adafruit Industries, under the BSD licence. The licence text is kept at the top of `glcdfont.py`; it must stay
 there in every copy (source or a firmware image built from it).
 
+## Sound & games: `Squirrel!/extras/` (the Cardputer ADV)
+The device part of **soundmix** (same author, MIT), taken over into Squirrel! at soundmix commit `3512824` (see `Squirrel!/extras/README.md`).
+Its signal processing is implemented from published descriptions, no code copied: biquad filter coefficients from Robert Bristow-Johnson's
+*Cookbook formulae for audio EQ biquad filter coefficients*; pink noise after Paul Kellet's "economy" filter (musicdsp.org archive); the reverb
+after the Schroeder / Freeverb structure (Freeverb's delay lengths, public domain); random numbers by George Marsaglia's xorshift32, seeds
+hashed with FNV-1a and the murmur3 finaliser.
+
 ## MicroPython for the T-Watch port (not included in this repository)
 `build_firmware.py` clones MicroPython (MIT) into `vendor/micropython` and applies `ports/twatch2020_v3/firmware/patches/` to it;
 the board definition in `ports/twatch2020_v3/firmware/` is Squirrel!'s own. The firmware built from them contains MicroPython,

@@ -9,6 +9,7 @@ import os
 import time
 import nuts
 from boot_log import log
+from hw.power import room
 from hw.buzzer import signal
 from hw.led import signal as led_signal
 from timeutil import days_from_civil, civil_from_days, weekday_from_days, weekday as weekday_of, wire_time, wire_now
@@ -64,6 +65,8 @@ class DayCounter:
         try:
             with open(self._path) as f:
                 for line in f:
+                    if not lines & 31:
+                        room()                      # (a sync reads this with the collector off)
                     key, _sep, n = line.strip().partition(",")
                     try:
                         n = int(n)
@@ -142,6 +145,8 @@ class EventLog:
         try:
             with open(self._path) as f:
                 for line in f:
+                    if not len(out) & 31:
+                        room()                      # (a sync reads this with the collector off)
                     parts = line.strip().split(",")
                     if len(parts) == 3 and parts[2] in self.RESULTS:
                         try:
@@ -180,20 +185,34 @@ def _event_at(line):
         return 0
 
 
+def _folder_exists(path):
+    try:
+        os.stat(path.rsplit("/", 1)[0])
+        return True
+    except OSError:
+        return False
+
+
 class RoutineStore:
     """The routines in routines.json, records of data-format.md 3.1: [{"id", "t": text, "h": hour, "m": minute,
     "d": days bitmask (bit 0 = Monday), "on": bool, "to": devices (bit n = slot n), "e": edited, "c": on/off changed}].
     Files of version 1.x have no id / to / e / c: the routines get them when the file is read (and it is written back).
     slot: this device's slot (0 = the head or a device on its own); a routine comes up only where its "to" has it."""
 
-    def __init__(self, path, slot=0):
+    def __init__(self, path, slot=0, defaults=()):
+        """defaults: ((hour, minute, text), ...) - the routines of a first start: made and saved only when there is no file yet and its folder is
+        there (a card that did not mount must not have its routines replaced)."""
         self._path = path
         self.slot = slot
         self.items = []
         try:
             with open(path) as f:
                 data = json.loads(f.read())
-        except (OSError, ValueError):
+        except ValueError:
+            return
+        except OSError as e:
+            if defaults and e.args and e.args[0] == 2 and _folder_exists(path):
+                self._first_start(defaults)
             return
         if not isinstance(data, list):
             return
@@ -216,6 +235,14 @@ class RoutineStore:
                 if "id" not in item:
                     item["id"] = next_id([i for i in self.items if "id" in i], self.slot)
             self.save()
+
+    def _first_start(self, defaults):
+        from ble.merge import next_id
+        for h, m, text in defaults:
+            self.items.append({"id": next_id(self.items, self.slot), "t": text[:50], "h": h, "m": m, "d": 127, "on": True, "to": 255,
+                               "e": 0, "c": 0})
+        self.save()
+        log("[ROUTINES] first start: %d default routine(s)" % len(self.items))
 
     def create(self):
         """A new routine (added to the list); the caller saves."""

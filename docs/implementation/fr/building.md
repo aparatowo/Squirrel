@@ -120,6 +120,22 @@ Aide rapide quand un appareil manque de mémoire en compilant des fichiers `.py`
 Le `port_config.py` à côté des sources appartient au port par défaut (le Cardputer) ; après `--gen-port-config --port
 X`, remets-le avant de committer. Une compilation écrit toujours le sien.
 
+## 6a. Plus que Squirrel! dans une image
+
+**Le Cardputer ADV le fait déjà :** son `port.toml` a une section `[build]` qui gèle **Sound & games** (`Squirrel!/extras/` : Ambient, Nature, les jeux Tilt) et lui donne une partition d'application plus grande (`ports/cardputer_adv/partitions.csv`) ; un simple `python3 build_firmware.py` construit donc l'image complète, `--no-port-extras` construit Squirrel! seul. Donner `--extra` ou `--partitions` (ou `"extra"` / `"partitions"` dans `build_config.json`) remplace le choix du port. Voir `Squirrel!/extras/README.md`.
+
+Un second programme peut être gelé dans le même firmware : un seul `.bin` porte les deux et son code ne prend pas de tas (le code gelé reste dans la flash) :
+
+```bash
+python3 build_firmware.py --extra ../autre/paquet --extra ../autre/squirrel_ext.py --partitions ../autre/partitions.csv
+```
+
+- `--extra DOSSIER` gèle le dossier comme un paquet de son nom (`import paquet.module`) ; `--extra FICHIER.py` gèle un module à la racine. Répétable, ou `"extra"` dans `build_config.json`. `--exclude NOM.py` écarte les fichiers réservés au PC.
+- **Une entrée de menu :** un module `squirrel_ext` à la racine avec `TITLE` et `ENTRIES = [(libellé, fonction)]` ajoute ce menu au menu principal de Squirrel! (`menu_tree.py` cherche ce module ; sans lui rien ne change). Chaque fonction prend l'écran, le clavier et le haut-parleur jusqu'à son retour ; `SquirrelApp.run_external` étire le watchdog entre-temps, remet l'écran en ordre après et écrit `[EXT] start / back / error` dans le journal. Un programme qui échoue est journalisé, sans arrêter Squirrel!.
+- `--partitions CSV` : une autre table de partitions pour la carte générée, quand le code gelé dépasse la partition d'application (5,06 Mo). Squirrel! 3.0 avec Sound & games demande 5,2 Mo ; la table du Cardputer ADV prend 576 Ko à la partition `sys` (`/system` : ~200 Ko utilisés) et laisse `vfs` (`/flash`) à sa place, donc **un flash avec elle garde les fichiers de `/flash`** (clés Bluetooth, réglages). Après un changement de table, supprime une fois `m5stack/build-*/sdkconfig` de la carte générée (la compilation garde l'ancien).
+- `--main FICHIER` : un autre lanceur pour `/flash/main.py`.
+- Vérifie ce que l'image contient vraiment : un module écarté mais importé donne un `ImportError` dans le programme, que Squirrel! journalise en `[EXT] error`.
+
 ## 7. Correctifs du firmware
 
 Le firmware n'est modifié que par des correctifs gardés dans le dépôt, appliqués à une copie temporaire en pile :
@@ -143,5 +159,5 @@ Le firmware n'est modifié que par des correctifs gardés dans le dépôt, appli
 | `CFG_TUD_CDC_EP_BUFSIZE undeclared` | composants TinyUSB incompatibles : fixe `espressif/tinyusb` à `0.15.0~10` dans `m5stack/main/idf_component.yml`, puis `--reset-deps` |
 | `Cannot stat .../firmware_info.py` | le script le génère pour la carte de base avant la compilation ; si cela échoue, il dit quoi vérifier (`--allow-missing` saute la vérification) |
 | le flashage échoue | ferme Thonny ; Cardputer : maintiens G0 en branchant ; Linux : `sudo usermod -aG dialout $USER` et reconnecte-toi |
-| pas d'application après le flashage | `--setup-device PORT` ; vérifie `/flash/main.py` |
+| pas d'application après le flashage | depuis la 3.0 le firmware écrit lui-même `/flash/main.py` au premier démarrage (image complète par M5Burner, puce effacée) ; sinon `--setup-device PORT` ; vérifie `/flash/main.py` |
 | autre chose | toute la sortie est dans `.build/make.log` ; `--diagnose` reconnaît les cas connus |

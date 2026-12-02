@@ -2,7 +2,6 @@
 #
 # Real files in a temporary folder (routines.json, To-Dos, notes, done.dat, config.txt); the radio is
 # tools/sim/fakes/bluetooth.py, which also plays the head.
-import os
 import sys
 import tempfile
 sys.path.insert(0, ".")

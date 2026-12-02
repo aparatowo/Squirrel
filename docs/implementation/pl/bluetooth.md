@@ -109,6 +109,28 @@ zmienia.
 **Rutyny na wybranych urządzeniach:** pole `to` rutyny to maska bitowa slotów (bit n = slot n; 255 = każde urządzenie,
 także dodane później). Każde urządzenie odpala tylko rutyny, które mają jego bit.
 
+### 5a. Dwa urządzenia, które oba edytują (peers)
+
+Węzeł zgłaszający możliwość **`peer`** (bit 11: Cardputer, czyli urządzenie z klawiaturą i edytorami) jest synchronizowany inaczej niż zegarek:
+**To-Do, notatki i myśli z Mind dump idą w obie strony, a wygrywa późniejsza edycja** (`ble/central.py` `_sync_set_peer`, `ble/merge.py` `merge_peer`).
+Rutyny zostają głowy (zegarka i peera tak samo). Notatki głosowe i dziennik sukcesu nie są synchronizowane.
+
+Dla każdego id rekordu (id niesie numer slotu urządzenia, które go stworzyło, więc dwa urządzenia nigdy nie utworzą tego samego id):
+
+| Tu | Tam | Wynik |
+|---|---|---|
+| tylko tu | - | wysłany tam (własne rekordy węzła głowa *przejmuje* tak samo) |
+| żywy | żywy | treść z późniejszego `e` (remis wygrywa głowa); stan (`c`) z późniejszej zmiany; punkty checklisty idą za tekstem zwycięzcy, każdy z późniejszym odhaczeniem |
+| usunięty (nagrobek, czas `e`) | żywy | `e` usunięcia >= `e` edycji: usunięty i tam; edycja jest późniejsza: rekord żyje po obu stronach |
+| usunięty | usunięty | nic |
+
+Usunięcie zostawia **nagrobek** `{id, e: czas usunięcia, del}` w `<kolekcja>/tombs.json` (`records_meta.Meta.tombs`); trzymany 90 dni
+(żeby urządzenie, które było nieobecne, też się dowiedziało), a jego id nie jest wydawane ponownie. Węzeł wypisuje swoje nagrobki w `LIST` (protokół miał flagę `del`
+od początku), a głowa, która nie zna peerów, po prostu je pomija. Nagrobek wysyłany przez głowę to co innego: używa `CMD_DELETE`, a nagrobek węzła niesie wtedy czas głowy (`NodeData.delete_at`).
+
+„Później” rozstrzygają zegary z przewodu: sesja najpierw ustawia gorszy zegar według lepszego (sekcja 4); urządzenie z nigdy nieustawionym zegarem
+(miękki zegar od włączenia) przegrywa każdy konflikt - przewodniki mówią: najpierw synchronizacja z czasem z Wi-Fi. Rozdzielczość to jedna sekunda.
+
 ## 6. Parowanie i bezpieczeństwo
 
 **W 2.0: parowanie w aplikacji** (`ble/auth.py`; polecenia w [data-format.md](data-format.md) §4).

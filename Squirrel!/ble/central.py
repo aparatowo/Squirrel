@@ -14,7 +14,7 @@
 # (its own slot) are left alone.  The better clock sets the other one.  The node's statistics and routine log are kept
 # apart on the head (ble/peers.py).
 from ble import protocol as P
-from ble.merge import merge, slot_of, HEAD_SLOT
+from ble.merge import merge, merge_peer, slot_of, HEAD_SLOT
 from ble.secrets import SECRETS
 from ble.peripheral import _settle, radio_gc, radio_gc_tick, link_pairing, require_pairing
 
@@ -55,7 +55,8 @@ RESULT_TEMPLATES = ("failed: %s", "clock taken", "no valid clock there", "up to 
 
 _STEP_MS = 8000                  # one GATT operation
 _CONNECT_MS = 10000
-_SETS = ((P.SET_ROUTINES, "on"), (P.SET_TODO, "done"), (P.SET_NOTES, None))
+_SETS = ((P.SET_ROUTINES, "on"), (P.SET_TODO, "done"), (P.SET_NOTES, None), (P.SET_MIND, None))
+_SET_NAMES = {P.SET_ROUTINES: "routines", P.SET_TODO: "To-Dos", P.SET_NOTES: "notes", P.SET_MIND: "thoughts"}
 
 
 class _Timeout(Exception):
@@ -378,24 +379,33 @@ class BleHead:
         for which, state_key in _SETS:
             if which == P.SET_TODO and "todo" not in info["caps"]:
                 continue
-            if which == P.SET_NOTES and "notes" not in info["caps"]:
+            if which in (P.SET_NOTES, P.SET_MIND) and "notes" not in info["caps"]:
                 continue
-            self.status = "%s: %s" % (name, {P.SET_ROUTINES: "routines", P.SET_TODO: "To-Dos", P.SET_NOTES: "notes"}[which])
-            sent, taken = yield from self._sync_set(conn, which, state_key)
+            if which == P.SET_MIND and "mind" not in info["caps"]:
+                continue
+            self.status = "%s: %s" % (name, _SET_NAMES[which])
+            if "peer" in info["caps"] and which != P.SET_ROUTINES:        # a device that edits itself: both ways, the later edit wins
+                sent, taken = yield from self._sync_set_peer(conn, which, state_key)
+            else:                                                          # a watch: the head is the only author
+                sent, taken = yield from self._sync_set(conn, which, state_key)
             if sent or taken:
-                log.append("%s %d/%d" % ({P.SET_ROUTINES: "routines", P.SET_TODO: "todo", P.SET_NOTES: "notes"}[which],
-                                         sent, taken))
+                log.append("%s %d/%d" % (_SET_NAMES[which], sent, taken))
         # reports: statistics, routine log
+        # they are the node's history, not content: when they fail (a long history on a busy node), the content synced above still counts
         self.status = "%s: reports" % name
-        if "stats" in info["caps"]:
-            _rev, stats = P.unpack_list(P.SET_STATS, (yield from self._ask(conn, P.CMD_LIST, P.SET_STATS)))
-            self.peers.save_stats(node["slot"], stats)
-        _rev, events = P.unpack_list(P.SET_EVENTS, (yield from self._ask(conn, P.CMD_LIST, P.SET_EVENTS, 0,
-                                                                           P.pack_since(node.get("events", 0)))))
-        if events:
-            self.peers.add_events(node["slot"], events)
-            node["events"] = max(e["at"] for e in events)
-            log.append("%d log entries" % len(events))
+        try:
+            if "stats" in info["caps"]:
+                _rev, stats = P.unpack_list(P.SET_STATS, (yield from self._ask(conn, P.CMD_LIST, P.SET_STATS)))
+                self.peers.save_stats(node["slot"], stats)
+            _rev, events = P.unpack_list(P.SET_EVENTS, (yield from self._ask(conn, P.CMD_LIST, P.SET_EVENTS, 0,
+                                                                               P.pack_since(node.get("events", 0)))))
+            if events:
+                self.peers.add_events(node["slot"], events)
+                node["events"] = max(e["at"] for e in events)
+                log.append("%d log entries" % len(events))
+        except (_Timeout, ValueError) as e:
+            log.append("reports next time")
+            self._log("[BLE] %s: reports skipped (%s)" % (name, e))
         yield from self._disconnect()
         from timeutil import wire_now
         node["synced"] = wire_now()
@@ -471,9 +481,9 @@ class BleHead:
 
     def _sync_set(self, conn, which, state_key):
         """-> (records written to the node, states taken from it)."""
-        head = self.data.records(which)
+        head = self.data.records(which, tombs=False)
         _rev, entries = P.unpack_list(which, (yield from self._ask(conn, P.CMD_LIST, which)))
-        theirs = {e["id"]: e for e in entries}
+        theirs = {e["id"]: e for e in entries if not e.get("del")}
         sent = taken = 0
         for h in head:
             e = theirs.get(h["id"])
@@ -500,6 +510,51 @@ class BleHead:
             if slot_of(rid) == HEAD_SLOT and rid not in mine:
                 yield from self._ask(conn, P.CMD_DELETE, which, rid)
                 sent += 1
+        return sent, taken
+
+    def _sync_set_peer(self, conn, which, state_key):
+        """Both devices edit: every record is brought to the same state on both - the later edit wins (a tie goes to the head), a deletion wins over
+        an older edit and loses to a later one (tombstones), states merge as always.  -> (records written to the node, records taken from it)."""
+        mine = {r["id"]: r for r in self.data.records(which)}              # live records and tombstones
+        _rev, entries = P.unpack_list(which, (yield from self._ask(conn, P.CMD_LIST, which)))
+        theirs = {e["id"]: e for e in entries}
+        sent = taken = 0
+        for rid in list(mine) + [i for i in theirs if i not in mine]:
+            m, t = mine.get(rid), theirs.get(rid)
+            m_del, t_del = bool(m and m.get("del")), bool(t and t.get("del"))
+            if t is None:                                                  # only here
+                if not m_del:
+                    yield from self._put(conn, which, m)
+                    sent += 1
+            elif m is None:                                                # only there
+                if not t_del:
+                    self.data.put(which, P.unpack_record(which, (yield from self._ask(conn, P.CMD_GET, which, rid))))
+                    taken += 1
+            elif m_del and t_del:
+                continue
+            elif m_del:                                                    # deleted here, alive there
+                if m["e"] >= t["e"]:
+                    yield from self._ask(conn, P.CMD_DELETE, which, rid)
+                    sent += 1
+                else:                                                      # edited there after it was deleted here: it lives
+                    self.data.put(which, P.unpack_record(which, (yield from self._ask(conn, P.CMD_GET, which, rid))))
+                    taken += 1
+            elif t_del:                                                    # deleted there, alive here
+                if t["e"] >= m.get("e", 0):
+                    self.data.delete_at(which, rid, t["e"])
+                    taken += 1
+                else:
+                    yield from self._put(conn, which, m)
+                    sent += 1
+            elif t["e"] != m.get("e", 0) or t["c"] != P.state_time(m):     # alive on both sides, and they differ
+                n = P.unpack_record(which, (yield from self._ask(conn, P.CMD_GET, which, rid)))
+                merged = merge_peer(m, n, state_key)
+                if merged != m:
+                    self.data.put(which, merged)
+                    taken += 1
+                if merged != n:
+                    yield from self._put(conn, which, merged)
+                    sent += 1
         return sent, taken
 
     def _put(self, conn, which, r):
@@ -569,25 +624,35 @@ class BleHead:
         _check_write((yield _Wait((_IRQ_GATTC_WRITE_DONE,))))
 
     def _ask(self, conn, code, which, rid=0, payload=b""):
-        """One request on CONTROL -> the payload of the DATA answer (b"" for an ACK); ERR raises _Timeout."""
-        self._notes = []
-        for frame in P.frames(code, which, rid, payload, self._room):
-            self._ble.gattc_write(conn, self._chars["control"], frame, 1)
-            _check_write((yield _Wait((_IRQ_GATTC_WRITE_DONE,))))
-        parts = P.Reassembler()
-        while True:
-            while not self._notes:
-                yield _Wait((_IRQ_GATTC_NOTIFY,))
-            got, w, i, part, last, data = P.parse_frame(self._notes.pop(0))
-            if (w, i) != (which, rid):
-                continue                                      # a late answer to something earlier
-            if got == P.ANS_ACK:
-                return b""
-            if got == P.ANS_ERR:
-                raise _Refused(data[0] if data else 0)
-            whole = parts.feed(got, w, i, part, last, data)
-            if whole is not None:
-                return whole
+        """One request on CONTROL -> the payload of the DATA answer (b"" for an ACK); ERR raises _Timeout.  A LIST or GET whose answer lost a part
+        (a notification the IRQ handler could not copy, the long routine log of a Cardputer used for weeks) is asked again, twice at most."""
+        tries = 3 if code in (P.CMD_LIST, P.CMD_GET) else 1
+        for attempt in range(tries):
+            radio_gc_tick()                                   # room for the IRQ handler's copies of the answer (the collector is off)
+            self._notes = []
+            for frame in P.frames(code, which, rid, payload, self._room):
+                self._ble.gattc_write(conn, self._chars["control"], frame, 1)
+                _check_write((yield _Wait((_IRQ_GATTC_WRITE_DONE,))))
+            parts = P.Reassembler()
+            while True:
+                while not self._notes:
+                    yield _Wait((_IRQ_GATTC_NOTIFY,))
+                got, w, i, part, last, data = P.parse_frame(self._notes.pop(0))
+                if (w, i) != (which, rid):
+                    continue                                  # a late answer to something earlier
+                if got == P.ANS_ACK:
+                    return b""
+                if got == P.ANS_ERR:
+                    raise _Refused(data[0] if data else 0)
+                try:
+                    whole = parts.feed(got, w, i, part, last, data)
+                except ValueError:
+                    if attempt + 1 == tries:
+                        raise
+                    self._log("[BLE] a part of the answer was lost: asking again")
+                    break
+                if whole is not None:
+                    return whole
 
 
 def _check_write(answer):

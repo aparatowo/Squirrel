@@ -8,7 +8,6 @@
 # list, the steps of a task, anything; the other lines are plain text.  An item's mark is a "name#item text,date" line
 # of done.dat - the file stays as it was typed - and once every item is ticked the whole To-Do is done (and goes after
 # TODO_KEEP_DAYS like any other To-Do).  A To-Do without ">" lines is a plain one, ticked as a whole.
-import os
 from appconfig import cfg
 from boot_log import log
 from timeutil import days_from_civil
@@ -16,13 +15,14 @@ from timeutil import days_from_civil
 ITEM_MARK = ">"
 
 
-def checklist_items(content):
-    """The items of a To-Do: its lines (after the title) that start with ">", without the ">"; empty ones left out."""
+def checklist_items(content, marks=(ITEM_MARK,)):
+    """The items of a To-Do: its lines (after the title) that start with ">", without the ">"; empty ones left out.
+    marks: the characters that start an item (the success journal, success_log.py, takes "-" too)."""
     out = []
     for line in content.split("\n")[1:]:
         text = line.strip()
-        if text.startswith(ITEM_MARK):
-            text = text[len(ITEM_MARK):].strip()
+        if text[:1] in marks:
+            text = text[1:].strip()
             if text:
                 out.append(text)
     return out

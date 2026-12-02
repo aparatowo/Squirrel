@@ -13,13 +13,13 @@
     TODO: BASE(0x0005), STATS: BASE(0x0006), STATUS: BASE(0x0007), CONTROL: BASE(0x0008), NOTES: BASE(0x0009),
     EVENTS: BASE(0x000a),
   };
-  const SET = { INFO: 0x01, SETTINGS: 0x03, ROUTINES: 0x04, TODO: 0x05, STATS: 0x06, NOTES: 0x09, EVENTS: 0x0a };
+  const SET = { INFO: 0x01, SETTINGS: 0x03, ROUTINES: 0x04, TODO: 0x05, STATS: 0x06, NOTES: 0x09, EVENTS: 0x0a, MIND: 0x0c };
   const CMD = { LIST: 0x01, GET: 0x02, PUT: 0x03, DELETE: 0x04,
     AUTH_HELLO: 0x05, AUTH_CONFIRM: 0x06, AUTH_CHALLENGE: 0x07, AUTH_PROVE: 0x08 };
   const ANS = { DATA: 0x10, ACK: 0x11, ERR: 0x12 };
   const ERR = { NOT_AUTH: 6, BAD_CODE: 7 };
   const KINDS = ["", "cardputer", "twatch", "nuts", "web"];
-  const CAPS = ["rtc", "todo", "routines", "stats", "pomodoro", "breathing", "cuckoo", "steps", "hub", "notes"];
+  const CAPS = ["rtc", "todo", "routines", "stats", "pomodoro", "breathing", "cuckoo", "steps", "hub", "notes", "mind", "peer"];
   const SOURCES = ["soft", "manual", "rtc", "ntp", "peer"];
   const STAT_KINDS = ["routines", "todos", "focus_min", "steps"];
   const EVENT_RESULTS = ["done", "skip", "missed"];
@@ -148,8 +148,10 @@
   function packEvent(ev) { return new Writer().u16(ev.r).u32(ev.at).u8(EVENT_RESULTS.indexOf(ev.res)).bytes(); }
   function readEvent(rd) { const r = rd.u16(), at = rd.u32(), res = rd.u8(); return { r, at, res: EVENT_RESULTS[res] }; }
 
-  const PACK = { [SET.ROUTINES]: packRoutine, [SET.TODO]: packTodo, [SET.NOTES]: packNote, [SET.STATS]: packStat, [SET.EVENTS]: packEvent };
-  const READ = { [SET.ROUTINES]: readRoutine, [SET.TODO]: readTodo, [SET.NOTES]: readNote, [SET.STATS]: readStat, [SET.EVENTS]: readEvent };
+  const PACK = { [SET.ROUTINES]: packRoutine, [SET.TODO]: packTodo, [SET.NOTES]: packNote, [SET.MIND]: packNote, [SET.STATS]: packStat,
+    [SET.EVENTS]: packEvent };
+  const READ = { [SET.ROUTINES]: readRoutine, [SET.TODO]: readTodo, [SET.NOTES]: readNote, [SET.MIND]: readNote, [SET.STATS]: readStat,
+    [SET.EVENTS]: readEvent };
   const INLINE = [SET.STATS, SET.EVENTS];
 
   function packRecord(which, r) { return PACK[which](r); }
@@ -211,7 +213,8 @@
 
   // ---------------------------------------------------------------------------------------------- ids
   const COUNTER_BITS = 13;
-  function nextId(records, slot = 0) {
+  const slotOf = (id) => id >> COUNTER_BITS;
+  function nextId(records, slot = 0) {             // records: every id the device has, its tombstones too (an id is not given out again)
     let top = 0;
     for (const r of records) if (r.id >> COUNTER_BITS === slot) top = Math.max(top, r.id & ((1 << COUNTER_BITS) - 1));
     return slot << COUNTER_BITS | (top + 1);
@@ -223,7 +226,7 @@
   const api = {
     UUID, SET, CMD, ANS, ERR, CAPS, NONCE_LEN, randomBytes, pairKey, confirmProof, sessionProof, Writer, Reader, wireNow, dayKey, dayNumber,
     packInfo, unpackInfo, packTime, unpackTime, packSettings, unpackSettings,
-    packRecord, unpackRecord, packList, unpackList, stateTime, frames, parseFrame, nextId, checklistItems,
+    packRecord, unpackRecord, packList, unpackList, stateTime, frames, parseFrame, nextId, slotOf, checklistItems,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SquirrelProtocol = api;

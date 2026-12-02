@@ -6,7 +6,6 @@
 # are kept sorted by the English text.  Each table lang/<code>.py is T = (english, translated, ...) sorted by the
 # English text, which is what i18n._ searches.  Run check.py first: it says what is missing.
 import os
-import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
@@ -60,11 +59,18 @@ def read_catalog():
     return langs, rows
 
 
+# languages whose file holds only the texts it changes: en.tsv rewords a few English texts of the code (a word play the
+# code need not carry); every other text stays as the code has it
+PARTIAL = ("en",)
+
+
 def write_catalog(langs, rows):
     for code in langs:
         with open(os.path.join(LANG_DIR, code + ".tsv"), "w", encoding="utf-8") as f:
             f.write("en\t%s\n" % code)
             for en in sorted(rows):
+                if code in PARTIAL and not rows[en].get(code):
+                    continue
                 f.write("%s\t%s\n" % (escape(en), escape(rows[en].get(code, ""))))
 
 

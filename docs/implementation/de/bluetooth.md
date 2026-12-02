@@ -112,6 +112,28 @@ am Titel, funktionieren also auf jedem Gerät gleich; die Haken liegen neben der
 **Routinen auf bestimmten Geräten:** das Feld `to` einer Routine ist eine Bitmaske der Slots (Bit n = Slot n; 255 =
 jedes Gerät, auch später hinzugefügte). Jedes Gerät löst nur die Routinen aus, die sein Bit haben.
 
+### 5a. Zwei Geräte, die beide bearbeiten (Peers)
+
+Ein Knoten, der die Fähigkeit **`peer`** meldet (Bit 11: ein Cardputer, ein Gerät mit Tastatur und Editoren), wird anders abgeglichen als eine Uhr:
+**To-Dos, Notizen und Mind-Dump-Gedanken gehen in beide Richtungen, und die spätere Änderung gewinnt** (`ble/central.py` `_sync_set_peer`, `ble/merge.py` `merge_peer`).
+Routinen bleiben die des Kopfes (bei einer Uhr wie bei einem Peer). Sprachnotizen und das Erfolgsjournal werden nicht abgeglichen.
+
+Je Datensatz-ID (die ID trägt den Slot des Geräts, das sie erzeugt hat, zwei Geräte erzeugen also nie dieselbe ID):
+
+| Hier | Dort | Ergebnis |
+|---|---|---|
+| nur hier | - | dorthin gesendet (eigene Datensätze eines Knotens *übernimmt* der Kopf genauso) |
+| lebt | lebt | Inhalt vom späteren `e` (Gleichstand: der Kopf); der Zustand (`c`) von der späteren Änderung; die Einträge einer Checkliste folgen dem Text des Gewinners, jeder mit dem späteren Haken |
+| gelöscht (Grabstein, Zeit `e`) | lebt | `e` des Löschens >= `e` der Änderung: auch dort gelöscht; die Änderung ist später: der Datensatz lebt auf beiden Seiten |
+| gelöscht | gelöscht | nichts |
+
+Ein Löschen hinterlässt einen **Grabstein** `{id, e: der Zeitpunkt des Löschens, del}` in `<Sammlung>/tombs.json` (`records_meta.Meta.tombs`); er wird 90 Tage aufbewahrt
+(damit auch ein abwesendes Gerät davon erfährt), und seine ID wird nicht wieder vergeben. Ein Knoten listet seine Grabsteine in `LIST` (das Protokoll hatte das `del`-Flag von Anfang an),
+und ein Kopf, der Peers nicht kennt, ignoriert sie einfach. Ein vom Kopf gesendeter Grabstein ist etwas anderes: er nutzt `CMD_DELETE`, und der Grabstein des Knotens trägt dann die Zeit des Kopfes (`NodeData.delete_at`).
+
+„Später“ entscheiden die Uhren der Leitung: eine Sitzung stellt zuerst die schlechtere Uhr nach der besseren (Abschnitt 4); ein Gerät, dessen Uhr nie gestellt wurde
+(die Software-Uhr seit dem Einschalten), verliert jeden Konflikt - die Anleitungen sagen: zuerst mit der WLAN-Zeit abgleichen. Die Auflösung ist eine Sekunde.
+
 ## 6. Koppeln und Sicherheit
 
 **In 2.0: Koppeln in der App** (`ble/auth.py`; die Befehle in [data-format.md](data-format.md) §4).

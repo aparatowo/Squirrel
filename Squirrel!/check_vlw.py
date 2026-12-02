@@ -26,6 +26,10 @@ def main():
           % (args.font, header["count"], len(data), header["ascent"], header["descent"], header["size"]))
     print("sorted by unicode:", header["order"] == sorted(header["order"]), "| file length matches:", header["end"] == header["length"])
     print("advances:", sorted({g["advance"] for g in glyphs.values() if g["unicode"] > 0x20}))
+    if 0x20 in glyphs:                               # what LovyanGFX draws a space as (it ignores the glyph's advance there)
+        drawn = max(header["size"], header["ascent"] + header["descent"]) * 2 // 7
+        print("space: %d px in the file, drawn %d px%s" % (glyphs[0x20]["advance"], drawn,
+              "" if drawn == glyphs[0x20]["advance"] else "  <- MISMATCH: rebuild the header (vlw.space_size)"))
     print("Polish letters present:", "".join(c for c in POLISH if ord(c) in glyphs), "| missing:", "".join(c for c in POLISH if ord(c) not in glyphs) or "none")
     img = vlw.render_text(args.text, glyphs, header)
     for y in range(img.height):

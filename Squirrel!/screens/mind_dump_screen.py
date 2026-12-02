@@ -10,7 +10,7 @@ import time
 from gfx import Lcd
 from appconfig import cfg
 from line_editor import LineEditor
-from text_layout import layout, locate, scroll_to
+from text_layout import locate, scroll_to
 from screens.base_screen import BaseScreen
 from i18n import _
 
@@ -74,19 +74,25 @@ class MindDumpScreen(BaseScreen):
         theme = renderer.theme
         Lcd.setTextSize(renderer.fonts["MENU_ITEM"])
         Lcd.setTextColor(theme["FG"], theme["BG"])
-        Lcd.drawString(_("Mind dump"), 5, 5)
+        renderer.draw_header(_("Mind dump"), 5, 5, 2, 205)
         renderer.render_keypad_mode_indicator(getattr(self.app, 'keypad', None))
         Lcd.drawRect(5, 22, 230, 88, theme["ACCENT"])
-        rows = layout([self.edit.buf], COLS)
+        box = renderer.text_box("editor")
+        rows = box.layout([self.edit.buf])
         row, offset = locate(rows, 0, self.edit.cur)
-        self._top = scroll_to(self._top, row, ROWS, len(rows))
-        for i in range(ROWS):
+        self._top = scroll_to(self._top, row, box.rows, len(rows))
+        Lcd.setTextSize(box.size)
+        for i in range(box.rows):
             n = self._top + i
             if n >= len(rows):
                 break
-            Lcd.drawString(self.edit.buf[rows[n][1]:rows[n][2]], 10, 26 + i * ROW_H)
-        if self._top <= row < self._top + ROWS:
-            Lcd.fillRect(10 + 6 * offset, 26 + (row - self._top) * ROW_H + 10, 6, 2, theme["ACCENT"])
+            Lcd.drawString(self.edit.buf[rows[n][1]:rows[n][2]], 10, 26 + i * box.row_h)
+        if self._top <= row < self._top + box.rows:
+            buf, start = self.edit.buf, rows[row][1]
+            x = 10 + box.x_of(buf[start:start + offset])          # where the letters before the cursor really end (not 6 px each)
+            width = box.charw(buf[start + offset]) if start + offset < len(buf) else box.charw(" ")
+            Lcd.fillRect(x, 26 + (row - self._top) * box.row_h + box.underline_dy(), width, 2, theme["ACCENT"])
+        Lcd.setTextSize(renderer.fonts["MENU_ITEM"])
         counter = "%d/%d" % (len(self.edit.buf), self.edit.max_len)
         if self._armed:
             Lcd.setTextColor(theme["ERROR"], theme["BG"])

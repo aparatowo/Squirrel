@@ -1,13 +1,14 @@
-# Publishes the Web Bluetooth page (Squirrel!/tools/web) on GitHub Pages, so a phone can open it over https.
+# Publishes the project page (site/) on GitHub Pages, with the Web Bluetooth page (Squirrel!/tools/web) under ble/,
+# so a phone can open it over https.
 # Nothing happens until Pages is switched on: repository Settings -> Pages -> Source: "GitHub Actions".
-# Then it runs by hand (Actions -> "Web Bluetooth page" -> Run workflow) and on every push to main that changes the page.
-name: Web Bluetooth page
+# Then it runs by hand (Actions -> "Web page" -> Run workflow) and on every push to main that changes one of the pages.
+name: Web page
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["Squirrel!/tools/web/**"]
+    paths: ["site/**", "Squirrel!/tools/web/**", "shots/**"]
 
 permissions:
   contents: read
@@ -26,14 +27,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: The page and its codec (index.html opens the page)
+      - name: The project page, its pictures, and the Web Bluetooth page with its codec under ble/
         run: |
-          mkdir site
-          cp "Squirrel!/tools/web/squirrel_ble.html" "Squirrel!/tools/web/squirrel_protocol.js" site/
-          cp site/squirrel_ble.html site/index.html
+          mkdir -p _site/ble
+          cp -r site/. _site/
+          cp shots/cardputer/en/clock.png _site/img/cardputer-clock.png
+          cp shots/twatch/en/clock.png _site/img/twatch-clock.png
+          cp "Squirrel!/tools/web/squirrel_ble.html" "Squirrel!/tools/web/squirrel_protocol.js" _site/ble/
+          cp _site/ble/squirrel_ble.html _site/ble/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

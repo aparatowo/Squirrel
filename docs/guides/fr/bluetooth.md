@@ -45,6 +45,19 @@ Le code n'est demandé qu'une fois. Un appareil non appairé ne reçoit rien et 
 
 <img src="../../../shots/cardputer/fr/quick-sync.png" width="360">
 
+## Deux Cardputers
+
+Les deux peuvent créer et modifier des **To-Do, des notes et des pensées du Mind dump** : **la modification la plus récente gagne**, d'un côté comme de l'autre, et une suppression
+passe à l'autre appareil, sauf si l'entrée a été modifiée après avoir été supprimée. Le premier Cardputer (celui que tu utilises comme chef) synchronise le second comme une montre, mais dans les deux sens :
+
+1. Sur le second Cardputer : *Réglages → Bluetooth → Être visible (téléphone)*.
+2. Sur le chef : *Réglages → Bluetooth → Ajouter un appareil*, choisis-le, tape les 6 chiffres qu'il affiche.
+3. Synchronise comme d'habitude (**Aa** sur l'horloge). Tout ce qui existe d'un côté apparaît de l'autre.
+
+Restent séparés : les routines (le chef les écrit), les **notes vocales** et le journal des réussites (chaque appareil garde les siens). Comme « plus récent » se lit sur les horloges, mets d'abord
+les deux Cardputers à l'heure (*Réglages → Heure et date* ; une synchronisation copie aussi la meilleure horloge sur l'autre appareil).
+Le second Cardputer doit être visible pendant une synchronisation : il ne se réveille pas tout seul comme une montre.
+
 ## Les statistiques de chaque appareil
 
 Le Cardputer garde les statistiques que chaque appareil a rapportées : dans *Concentration → Statistiques*, LEFT /

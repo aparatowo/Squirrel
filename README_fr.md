@@ -55,6 +55,7 @@ quiconque a besoin d'un outil calme et patient qui ne culpabilise pas *« d'avoi
 |---|---|
 | **M5Stack Cardputer ADV** | l'ordinateur de poche avec clavier - le Squirrel! principal, celui où l'on écrit |
 | **LilyGo T-Watch 2020 V3** | au poignet : lit et coche ce que le Cardputer lui donne, routines et minuteurs, vibration |
+| **M5Stack Cardputer** (le premier) | *expérimental*, pas encore essayé sur un appareil : le même Squirrel! que sur l'ADV, sans le buzzer |
 | **Montres connectées ESP32-S3** | *expérimental*, pas encore essayé sur un appareil |
 
 ## Premiers pas
@@ -65,6 +66,7 @@ cd "Squirrel/Squirrel!"
 python3 build_firmware.py --install-idf                     # once
 python3 build_firmware.py --flash /dev/ttyACM0              # Cardputer ADV
 python3 build_firmware.py --port twatch2020_v3 --flash /dev/ttyACM0     # T-Watch 2020 V3
+python3 build_firmware.py --port cardputer --flash /dev/ttyACM0         # Cardputer (the first one)
 ```
 
 Toutes les étapes : [premiers pas](docs/guides/fr/getting-started.md).
@@ -73,8 +75,8 @@ Toutes les étapes : [premiers pas](docs/guides/fr/getting-started.md).
 
 - **Pour les utilisateurs :** [premiers pas](docs/guides/fr/getting-started.md) · [fonctions](docs/guides/fr/features.md) ·
   [raccourcis](docs/guides/fr/shortcuts.md) · [synchronisation Bluetooth](docs/guides/fr/bluetooth.md)
-- **Nouveautés :** [notes de version](docs/releases/README.md) - version 2.0 : synchronisation Bluetooth, quatre
-  langues, listes à cocher
+- **Nouveautés :** [notes de version](docs/releases/README.md) - version 3.0 : deux Cardputers qui modifient tous les deux, Son et jeux (musique, nature, jeux) dans un seul firmware, notes vocales audibles, texte agrandi (avant, 2.0 : synchronisation
+  Bluetooth, quatre langues, listes à cocher)
 - **Pour les développeurs :** [compilation](docs/implementation/fr/building.md) · [ports](docs/implementation/fr/ports.md) ·
   [tous les documents](docs/README.md)
 - **Traduire :** [Squirrel!/translations](Squirrel!/translations/README.md)

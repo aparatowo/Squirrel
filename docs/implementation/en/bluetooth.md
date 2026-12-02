@@ -108,6 +108,29 @@ changes.
 **Routines on chosen devices:** a routine's `to` field is a bit mask of slots (bit n = slot n; 255 = every device,
 the ones added later too). Each device fires only the routines that have its bit.
 
+### 5a. Two devices that both edit (peers)
+
+A node that reports the capability **`peer`** (bit 11: a Cardputer - a device with the keyboard and the editors) is synced differently from a watch:
+**To-Dos, notes and Mind dump thoughts go both ways and the later edit wins** (`ble/central.py` `_sync_set_peer`, `ble/merge.py` `merge_peer`).
+Routines stay the head's (a watch and a peer alike).  Voice notes and the success journal are not synced.
+
+Per record id (the id carries the slot of the device that made it, so two devices never make the same id):
+
+| Here | There | Result |
+|---|---|---|
+| only here | - | sent there (a node's own records are *adopted* by the head the same way) |
+| alive | alive | content from the later `e` (a tie goes to the head); the state (`c`) from the later change; a checklist's items follow the winner's text, each item with the later tick |
+| deleted (tombstone, time `e`) | alive | `e` of the deletion >= `e` of the edit: deleted there; the edit is later: the record lives on both |
+| deleted | deleted | nothing |
+
+A deletion leaves a **tombstone** `{id, e: the time it was deleted, del}` in `<collection>/tombs.json` (`records_meta.Meta.tombs`); it is kept 90 days
+(so that a device that was away still learns of it) and its id is not given out again.  A node lists its tombstones in `LIST` (the protocol had the `del`
+flag from the start), and a head that does not know peers just ignores them.  A tombstone the head sends is not a thing: it uses `CMD_DELETE` and the
+node's tombstone then carries the head's time (`NodeData.delete_at`).
+
+"Later" is decided by the wire clocks: a session sets the worse clock from the better one first (section 4); a device whose clock was never set (it has
+the soft clock from power-up) loses every conflict - the guides say: sync with Wi-Fi time first.  Resolution is one second.
+
 ## 6. Pairing and security
 
 **In 2.0: pairing in the application** (`ble/auth.py`; the commands in [data-format.md](data-format.md) §4).
@@ -176,7 +199,7 @@ too: the boss part).
 
 ## 10. Not yet built
 
-- **Edits on a node** (a phone connected to the watch): applied at once, kept as *proposals* with the version they were
+- **Edits on a watch** and routines edited on a Cardputer node (a Cardputer node edits To-Dos, notes and thoughts: section 5a) - **Edits on a node** (a phone connected to the watch): applied at once, kept as *proposals* with the version they were
   made on; the boss decides at the next sync - accepted if it did not change that record meanwhile, a conflict
   otherwise; new records stay local or are adopted. A `SYNC_MODE` of *auto* / *ask* with a screen of differences
   (send / take / skip per category). Set `0x0B` is reserved for it.

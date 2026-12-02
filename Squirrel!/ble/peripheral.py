@@ -9,6 +9,7 @@
 #   node.start(window_s=120)      # radio on, advertising; stops by itself when nobody comes / after the session
 #   node.tick()                   # often (the sync screen does it); node.state: "off" / "advertising" / "connected"
 #   node.stop()                   # radio off
+import gc
 from ble import protocol as P
 from ble.secrets import SECRETS
 
@@ -81,7 +82,6 @@ def radio_gc(on):
     reproducibly; with the collector off and collected from the main loop the same sync went through (2026-10-13).
     Later the real cause of most of the resets turned out to be ble/central.py keeping the IRQ's own tuple; whether
     the collector in the IRQ is safe after that fix is still to be tried (docs/implementation/en/backlog.md, A)."""
-    import gc
     try:
         gc.collect()
         gc.disable() if on else gc.enable()
@@ -90,10 +90,23 @@ def radio_gc(on):
 
 
 def radio_gc_tick():
-    import gc
     try:
         gc.collect()
     except AttributeError:
+        pass
+
+
+_LOW_HEAP = 40000              # below this much free heap the main loop collects before building records (the collector is off while the radio works)
+
+
+def _room():
+    """Collect now, from the main loop, when the free heap is low: with the collector off (radio_gc) an allocation that does not fit fails instead of
+    collecting.  A Cardputer used for weeks could not even start "Be visible": the revisions of every set were built at start, with nothing
+    collected in between (MemoryError in _refresh_revisions, 2026-12-02).  No import here: it is called when the heap is full."""
+    try:
+        if gc.mem_free() < _LOW_HEAP:
+            gc.collect()
+    except AttributeError:                            # CPython (the tests)
         pass
 
 
@@ -310,9 +323,14 @@ class BleNode:
         self._ble.gatts_write(self.handles["time"], P.pack_time(self.data.time()))
         self._time_at = self._now()
 
-    def _refresh_revisions(self):
+    def _refresh_revisions(self, only=None):
+        """The revision of each set (or of the one set `only` a write changed): building all of them takes ~80 KB on a Cardputer used for weeks (the
+        statistics 34 KB, the routine log 27 KB) - after every PUT that ran a sync out of memory, so a write refreshes its own set only."""
         import struct
         for which, name in _SET_CHAR.items():
+            if only is not None and which != only:
+                continue
+            _room()
             try:
                 if which == SET_SETTINGS:
                     rev = 0
@@ -322,6 +340,7 @@ class BleNode:
                     rev = self.data.revision(self.data.records(which))
             except Exception:
                 rev = 0
+            _room()
             self._ble.gatts_write(self.handles[name], struct.pack("<I", rev))
 
     def _send(self, code, which, rid, payload=b""):
@@ -330,7 +349,10 @@ class BleNode:
     def _error(self, which, rid, code, why):
         self.counts["errors"] += 1
         self.last_error = why
-        self._log("[BLE] error %d (%s) for set %d id %d" % (code, why, which, rid))
+        try:
+            self._log("[BLE] error %d (%s) for set %d id %d" % (code, why, which, rid))
+        except MemoryError:                           # (no room even for the message: the answer still goes)
+            _room()
         self._out.append(P.error_frame(which, rid, code))
 
     def _allowed(self):
@@ -357,6 +379,10 @@ class BleNode:
         except ValueError as e:
             self._error(0, 0, P.ERR_BAD_DATA, str(e))
             return
+        if code != P.CMD_PUT or last:
+            # a whole request is about to be handled: collect first (the collector is off while the radio works, and one request may leave tens of KB
+            # behind - the statistics of a Cardputer used for weeks 47 KB, the settings, a list of notes; on such a device the sync ran out of memory)
+            radio_gc_tick()
         try:
             if code in P.AUTH_COMMANDS:
                 self._on_auth(code, data)
@@ -364,9 +390,9 @@ class BleNode:
             if not self._allowed():
                 raise ValueError(P.ERR_NOT_AUTH)
             if code == P.CMD_LIST:
-                self._on_list(which, data)
+                self._again(self._on_list, which, data)
             elif code == P.CMD_GET:
-                self._on_get(which, rid)
+                self._again(self._on_get, which, rid)
             elif code == P.CMD_PUT:
                 payload = self._parts.feed(code, which, rid, part, last, data)
                 if payload is not None:
@@ -375,7 +401,7 @@ class BleNode:
                 if self.data.delete(which, rid):
                     self.counts["delete"] += 1
                     self._out.append(P.frame(P.ANS_ACK, which, rid))
-                    self._refresh_revisions()
+                    self._refresh_revisions(which)
                 else:
                     self._error(which, rid, P.ERR_NO_RECORD, "no such record")
             else:
@@ -385,6 +411,15 @@ class BleNode:
             self._error(which, rid, arg if isinstance(arg, int) else P.ERR_BAD_DATA, str(e))
         except Exception as e:                        # a failing file system must not take the radio down
             self._error(which, rid, P.ERR_BAD_DATA, "%s: %s" % (type(e).__name__, e))
+
+    def _again(self, fn, *args):
+        """A LIST or GET that ran out of memory is done once more after a collection (it changes nothing, so it may): the first GET of a session
+        on a Cardputer used for weeks failed so (MemoryError for 88 bytes) while the same GET a moment later went through."""
+        try:
+            fn(*args)
+        except MemoryError:
+            radio_gc_tick()
+            fn(*args)
 
     def _on_auth(self, code, data):
         """Pairing with a code and the proof of every session (ble/auth.py)."""
@@ -453,7 +488,7 @@ class BleNode:
             self.data.put(which, r)
         self.counts["put"] += 1
         self._out.append(P.frame(P.ANS_ACK, which, rid))
-        self._refresh_revisions()
+        self._refresh_revisions(None if which == P.SET_INFO else which)     # joining renumbers the records of every set
 
 
 def _settle():

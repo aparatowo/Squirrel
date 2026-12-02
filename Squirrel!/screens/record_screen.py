@@ -30,6 +30,8 @@ class RecordScreen(BaseScreen):
         self._drawn_bucket = -1
         self._drawn_recording = False
         self._return_to = return_to or _DEFAULT_RETURN
+        self.app.audio.limit_hit = False            # what the last take left behind is not this screen's news
+        self.app.audio.discarded = None
         if autostart:
             self._start()
 
@@ -90,6 +92,8 @@ class RecordScreen(BaseScreen):
     def _stop(self):
         if self.app.audio.stop_recording():
             self.app.renderer.render_options(_("Saved!"))
+        elif getattr(self.app.audio, "discarded", None) == "silent":
+            self.app.renderer.render_alert(_("Silent - not saved"))
         else:
             self.app.renderer.render_alert(_("Too short - not saved"))
         time.sleep(0.6)
@@ -109,6 +113,13 @@ class RecordScreen(BaseScreen):
             Lcd.drawString(_("# Voice Recorder"), 5, 5)
             Lcd.drawString(_("ENTER or G0 to start"), 5, 40)
             Lcd.drawString(_("ESC to go back"), 5, 58)
+            audio = self.app.audio
+            if getattr(audio, "limit_hit", False):          # the take ended by itself: say why
+                Lcd.setTextColor(theme["WARNING"], theme["BG"])
+                Lcd.drawString(_("Time limit reached - saved"), 5, 90)
+            elif getattr(audio, "discarded", None) == "silent":
+                Lcd.setTextColor(theme["WARNING"], theme["BG"])
+                Lcd.drawString(_("Silent - not saved"), 5, 90)
             return
 
         bucket = self._bucket()

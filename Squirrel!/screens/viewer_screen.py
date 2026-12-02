@@ -85,7 +85,7 @@ class ViewerScreen(BaseScreen):
     def _total_lines(self):
         """Total wrapped-line count for scroll boundary checking."""
         from ui_renderer import view_rows
-        return len(view_rows(self.content))
+        return len(view_rows(self.content, self.app.renderer.text_box("viewer")))
 
     def _load_file(self, index):
         """Load a file by index from the current collection."""
@@ -140,7 +140,7 @@ class ViewerScreen(BaseScreen):
                 self.scroll_offset -= 1
 
         elif action == 'DOWN':
-            max_scroll = max(0, self._total_lines() - 5)
+            max_scroll = max(0, self._total_lines() - self.app.renderer.text_box("viewer").rows)
             if self.scroll_offset < max_scroll:
                 self.scroll_offset += 1
 

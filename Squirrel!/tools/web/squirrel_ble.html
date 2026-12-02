@@ -7,7 +7,8 @@
 <!--
   squirrel_ble.html - the Squirrel! devices over Web Bluetooth (Chrome / Edge on Android, Windows, macOS, Linux).
   Connected to the boss (the Cardputer: Settings -> Bluetooth -> Be visible) the page edits everything: To-Dos with
-  their ">" checklists, routines, notes, settings.  Connected to a node (the watch: Settings -> Bluetooth) it only ticks
+  their ">" checklists, routines, notes, Mind dump thoughts, settings.  A Cardputer that syncs with another one (its slot
+  is not 0) takes that one's routines as they are: there the page switches them on / off only, and edits its own.  Connected to a node (the watch: Settings -> Bluetooth) it only ticks
   and switches routines on / off - the content belongs to the boss (docs/implementation/en/bluetooth.md).  Records: data-format.md;
   codec: squirrel_protocol.js (next to this file).  Needs https or http://localhost (see README.md here).
 -->
@@ -58,6 +59,7 @@
     <section class="card" id="todos"></section>
     <section class="card" id="routines"></section>
     <section class="card hidden" id="notes"></section>
+    <section class="card hidden" id="mind"></section>
     <section class="card" id="settings"></section>
   </div>
 </main>
@@ -73,7 +75,8 @@ const pad = (n) => String(n).padStart(2, "0");
 
 let dev = null, server = null, chars = {}, info = null, head = false, keepalive = null;
 let answers = [], waiting = null, busy = Promise.resolve();
-const data = { todo: [], routines: [], notes: [], settings: {} };
+const data = { todo: [], routines: [], notes: [], mind: [], settings: {} };
+const ids = {};                         // set -> every id the device listed, tombstones too: a new record never takes one of them
 
 function status(text, error) { $("status").textContent = text; $("status").style.color = error ? "var(--err)" : ""; }
 
@@ -172,11 +175,21 @@ function stopKeepalive() { if (keepalive) clearInterval(keepalive); keepalive = 
 
 async function records(which) {
   const { entries } = P.unpackList(which, await ask(P.CMD.LIST, which));
+  ids[which] = entries.map((e) => ({ id: e.id }));
   const out = [];
-  for (const e of entries) out.push(P.unpackRecord(which, await ask(P.CMD.GET, which, e.id)));
+  for (const e of entries) if (!e.del) out.push(P.unpackRecord(which, await ask(P.CMD.GET, which, e.id)));        // (a deleted record's tombstone is not shown)
   return out;
 }
 const put = (which, r) => ask(P.CMD.PUT, which, r.id, P.packRecord(which, r));
+// a new record's id: in this device's own slot (a Cardputer that syncs with another one has a slot of its own), above every id it has used
+function newId(which) {
+  const id = P.nextId(ids[which] || [], info.slot);
+  (ids[which] = ids[which] || []).push({ id });
+  return id;
+}
+// the content of a routine can be edited here: on the boss every one; on a Cardputer with a slot of its own only those made there (the
+// others come from the boss, which would write its own text over the edit at the next sync)
+const ownRoutine = (r) => head && (info.slot === 0 || P.slotOf(r.id) === info.slot);
 
 async function loadAll() {
   try {
@@ -185,9 +198,10 @@ async function loadAll() {
     if (info.caps.includes("todo")) data.todo = await records(P.SET.TODO);
     if (info.caps.includes("routines")) data.routines = await records(P.SET.ROUTINES);
     if (info.caps.includes("notes")) data.notes = await records(P.SET.NOTES);
+    if (info.caps.includes("mind")) data.mind = await records(P.SET.MIND);
     data.settings = P.unpackSettings(await ask(P.CMD.GET, P.SET.SETTINGS));
     $("app").classList.remove("hidden");
-    renderTodos(); renderRoutines(); renderNotes(); renderSettings();
+    renderTodos(); renderRoutines(); renderNotes(NOTES); renderNotes(MIND); renderSettings();
     status(head ? "Connected to the squirrel: you can edit everything." : "Connected to a watch: ticking and on / off only (the content comes from the squirrel).");
   } catch (e) { status(e.message, true); }
 }
@@ -266,7 +280,7 @@ function editTodo(row, r) {
     const text = form.querySelector("textarea").value.trim();
     if (!text) return;
     const now = P.wireNow(), old = new Map(((r && r.items) || []).map((i) => [i.t, i]));
-    const rec = r ? Object.assign({}, r) : { id: P.nextId(data.todo), done: false, c: 0 };
+    const rec = r ? Object.assign({}, r) : { id: newId(P.SET.TODO), done: false, c: 0 };
     rec.t = text; rec.e = now;
     const items = P.checklistItems(text).map((t) => old.get(t) || { t, done: false, c: 0 });
     if (items.length) rec.items = items; else delete rec.items;
@@ -292,11 +306,11 @@ function renderRoutines() {
     row.className = "row";
     row.innerHTML = `<input type="checkbox" ${r.on ? "checked" : ""} title="on / off">
       <div class="grow"><b>${pad(r.h)}:${pad(r.m)}</b> ${esc(r.t)}<div class="muted">${daysText(r.d)}</div></div>
-      ${head ? '<button class="edit-btn">Edit</button>' : ""}`;
+      ${ownRoutine(r) ? '<button class="edit-btn">Edit</button>' : ""}`;
     row.querySelector("input").onchange = (e) => act("Switching", async () => {
       r.on = e.target.checked; r.c = P.wireNow(); await put(P.SET.ROUTINES, r);
     });
-    if (head) row.querySelector(".edit-btn").onclick = () => editRoutine(row, r);
+    if (ownRoutine(r)) row.querySelector(".edit-btn").onclick = () => editRoutine(row, r);
     box.appendChild(row);
   });
   if (head) $("newroutine").onclick = () => editRoutine(null, null);
@@ -317,7 +331,7 @@ function editRoutine(row, r) {
     const [h, m] = form.querySelector("input[type=time]").value.split(":").map(Number);
     let mask = 0;
     form.querySelectorAll(".days input").forEach((c) => { if (c.checked) mask |= 1 << Number(c.dataset.n); });
-    const rec = r ? Object.assign({}, r) : { id: P.nextId(data.routines), on: true, to: 255, c: 0 };
+    const rec = r ? Object.assign({}, r) : { id: newId(P.SET.ROUTINES), on: true, to: 255, c: 0 };
     Object.assign(rec, { t: form.querySelector("input[type=text]").value.trim() || "Routine", h, m, d: mask || 127, e: P.wireNow() });
     await put(P.SET.ROUTINES, rec);
     if (r) Object.assign(r, rec); else data.routines.push(rec);
@@ -329,43 +343,49 @@ function editRoutine(row, r) {
   });
 }
 
-// ------------------------------------------------------------------------------------------------- notes
-function renderNotes() {
-  const box = $("notes");
-  if (!info.caps.includes("notes")) return;
+// ------------------------------------------------------------------------------------------------- notes, Mind dump
+const NOTES = { set: P.SET.NOTES, cap: "notes", box: "notes", key: "notes", title: "Notes", empty: "No notes.", max: 2000,
+                hint: "Title on the first line" };
+const MIND = { set: P.SET.MIND, cap: "mind", box: "mind", key: "mind", title: "Mind dump", empty: "No thoughts.", max: 500,
+               hint: "A short thought" };
+
+function renderNotes(k) {
+  const box = $(k.box);
+  if (!info.caps.includes(k.cap)) return;
   box.classList.remove("hidden");
-  box.innerHTML = `<h2>Notes ${head ? '<button id="newnote">New</button>' : ""}</h2>` + (data.notes.length ? "" : '<div class="muted">No notes.</div>');
-  data.notes.forEach((r) => {
+  const list = data[k.key];
+  box.innerHTML = `<h2>${k.title} ${head ? '<button class="new-btn">New</button>' : ""}</h2>` + (list.length ? "" : `<div class="muted">${k.empty}</div>`);
+  list.forEach((r) => {
     const row = document.createElement("div");
     row.className = "row";
     row.innerHTML = `<div class="grow">${esc(r.t.split("\n")[0])}<div class="muted">${esc(r.t.split("\n").slice(1).join(" ").slice(0, 80))}</div></div>
       ${head ? '<button class="edit-btn">Edit</button>' : ""}`;
-    if (head) row.querySelector(".edit-btn").onclick = () => editNote(row, r);
+    if (head) row.querySelector(".edit-btn").onclick = () => editNote(k, row, r);
     box.appendChild(row);
   });
-  if (head) $("newnote").onclick = () => editNote(null, null);
+  if (head) box.querySelector(".new-btn").onclick = () => editNote(k, null, null);
 }
 
-function editNote(row, r) {
+function editNote(k, row, r) {
   const form = document.createElement("div");
   form.className = "edit";
-  form.innerHTML = `<textarea placeholder="Title on the first line">${r ? esc(r.t) : ""}</textarea>
+  form.innerHTML = `<textarea maxlength="${k.max}" placeholder="${k.hint}">${r ? esc(r.t) : ""}</textarea>
     <div class="buttons"><button class="primary save">Save</button><button class="cancel">Cancel</button>
     ${r ? '<button class="danger del">Delete</button>' : ""}</div>`;
-  if (row) row.after(form); else $("notes").appendChild(form);
+  if (row) row.after(form); else $(k.box).appendChild(form);
   form.querySelector(".cancel").onclick = () => form.remove();
   form.querySelector(".save").onclick = () => act("Saving", async () => {
     const text = form.querySelector("textarea").value.trim();
     if (!text) return;
-    const rec = r ? Object.assign({}, r) : { id: P.nextId(data.notes) };
+    const rec = r ? Object.assign({}, r) : { id: newId(k.set) };
     rec.t = text; rec.e = P.wireNow();
-    await put(P.SET.NOTES, rec);
-    if (r) Object.assign(r, rec); else data.notes.push(rec);
-    renderNotes();
+    await put(k.set, rec);
+    if (r) Object.assign(r, rec); else data[k.key].push(rec);
+    renderNotes(k);
   });
   if (r) form.querySelector(".del").onclick = () => act("Deleting", async () => {
-    await ask(P.CMD.DELETE, P.SET.NOTES, r.id);
-    data.notes = data.notes.filter((x) => x !== r); renderNotes();
+    await ask(P.CMD.DELETE, k.set, r.id);
+    data[k.key] = data[k.key].filter((x) => x !== r); renderNotes(k);
   });
 }
 
