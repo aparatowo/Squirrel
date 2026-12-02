@@ -106,6 +106,8 @@ zrobione (liczy się w statystykach), **DEL**: pomiń. Brak odpowiedzi przez 30 
 (`ROUTINE_SNOOZE_MIN`). Pominięcie niczego nie zmienia - żadnej czerwieni, żadnego straconego streaka; po prostu
 przychodzi następny raz.
 
+Nowy Cardputer zaczyna z dwiema rutynami, codziennie: **12:00 CHECK TO-DO** i **20:00 FILL SUCCESS JOURNAL** - zmień je albo usuń, jak chcesz.
+
 <img src="../../../shots/cardputer/pl/routines.png" width="360"> <img src="../../../shots/cardputer/pl/routine-due.png" width="360">
 
 Przy synchronizowanych urządzeniach rutyna ma pole *Urządzenia*: pojawia się tylko na tych, które zaznaczysz

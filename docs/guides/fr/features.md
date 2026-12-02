@@ -112,6 +112,8 @@ fait (compte dans les statistiques), **DEL** : passer. Pas de réponse pendant 3
 (`ROUTINE_SNOOZE_MIN`). En rater une ne change rien - pas de rouge, pas de série perdue ; la fois suivante arrive
 simplement.
 
+Un nouveau Cardputer commence avec deux routines, chaque jour : **12:00 CHECK TO-DO** et **20:00 FILL SUCCESS JOURNAL** - modifie-les ou supprime-les à ton gré.
+
 <img src="../../../shots/cardputer/fr/routines.png" width="360"> <img src="../../../shots/cardputer/fr/routine-due.png" width="360">
 
 Avec des appareils synchronisés, une routine a un champ *Appareils* : elle n'apparaît que sur ceux que tu coches (les

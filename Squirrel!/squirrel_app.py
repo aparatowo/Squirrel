@@ -206,7 +206,7 @@ class SquirrelApp:
         self.success_log = SuccessLog(self.storage)      # the success journal (Notes); a few lines, no state
 
         # Routines, the cuckoo clock and the daily clean-up of done To-Dos
-        self.routines = RoutineStore(nuts.ROUTINES_FILE)
+        self.routines = RoutineStore(nuts.ROUTINES_FILE, defaults=nuts.DEFAULT_ROUTINES if has("text_edit") else ())
         self.scheduler = self.services.add(Scheduler(self.routines, self.notifier, self.audio, cfg,
                                                      self.routines_done, self.todo_editor,
                                                      events=EventLog(nuts.BASE_DIR + "/focus/events.txt")))

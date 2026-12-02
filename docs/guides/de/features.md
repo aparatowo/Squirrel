@@ -110,6 +110,8 @@ Wiederkehrende Erinnerungen: ein Text, eine Uhrzeit, die Wochentage. Wenn es so 
 Pause wieder (`ROUTINE_SNOOZE_MIN`). Eine zu verpassen ändert nichts - kein Rot, keine verlorene Serie; das nächste
 Mal kommt einfach.
 
+Ein neuer Cardputer beginnt mit zwei Routinen, jeden Tag: **12:00 CHECK TO-DO** und **20:00 FILL SUCCESS JOURNAL** - ändere oder lösche sie nach Belieben.
+
 <img src="../../../shots/cardputer/de/routines.png" width="360"> <img src="../../../shots/cardputer/de/routine-due.png" width="360">
 
 Mit synchronisierten Geräten hat eine Routine ein Feld *Geräte*: sie erscheint nur auf denen, die du anhakst (die

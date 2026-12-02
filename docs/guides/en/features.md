@@ -105,6 +105,8 @@ Recurring reminders: a text, a time of day, the days of the week. When one is du
 (it counts in the statistics), **DEL**: skip. No answer for 30 seconds: it comes back after a snooze
 (`ROUTINE_SNOOZE_MIN`). Missing one changes nothing - no red, no streak lost; the next time simply comes.
 
+A new Cardputer starts with two routines, every day: **12:00 CHECK TO-DO** and **20:00 FILL SUCCESS JOURNAL** - change them or delete them as you like.
+
 <img src="../../../shots/cardputer/en/routines.png" width="360"> <img src="../../../shots/cardputer/en/routine-due.png" width="360">
 
 With synced devices, a routine has a *Devices* field: it comes up only on the devices you tick (the pills on the
