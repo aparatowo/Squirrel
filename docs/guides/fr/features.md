@@ -183,7 +183,8 @@ nuit compte pour le jour où elle commence.
 
 Les couleurs, le texte sous l'horloge, les durées du Pomodoro et de la concentration, les signaux, la veille - tout est
 dans *Réglages → Personnaliser*, chacun avec une ligne d'aide, et tout est gardé dans `config.txt` sur l'appareil (un
-\1
+simple fichier texte que tu peux aussi modifier).
+
 Les lettres sont trop petites ? **Texte agrandi** (*Personnaliser → Écran → Texte agrandi*) affiche les listes, la note, les éditeurs et leurs titres en lettres une fois et demie
 plus grandes - moins de lignes tiennent, et les listes défilent pour garder la ligne choisie visible.
 

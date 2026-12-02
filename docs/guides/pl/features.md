@@ -173,7 +173,8 @@ do dnia, w którym się zaczyna.
 
 Kolory, tekst pod zegarem, czasy Pomodoro i skupienia, sygnały, usypianie - wszystko w *Ustawienia → Personalizacja*,
 każde z linijką pomocy, i wszystko trzymane w `config.txt` na urządzeniu (zwykły plik tekstowy, który też możesz
-\1
+edytować).
+
 Litery za małe? **Duży tekst** (*Personalizacja → Ekran → Duży tekst*) pokazuje listy, podgląd notatki, edytory i ich nagłówki literami półtora raza większymi - mieści się mniej
 wierszy, a listy przewijają się tak, by zaznaczona pozycja była widoczna.
 

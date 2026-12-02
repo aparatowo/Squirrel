@@ -93,7 +93,7 @@ thought, too few to spiral into it), ENTER, and you are back where you were. Min
 ## 🎙️ Voice notes
 
 When typing is too slow: **G0** held for half a second (Personalize → Audio → *G0 hold*; 0 = a tap) on the clock or in a menu starts recording, G0 held again saves. The recordings
-\1
+are `.wav` files on the SD card; play them back from *Notes → Voice notes* (pause, 10 s back / forward, volume).
 A take stops by itself after **2 minutes**, and a silent one (a key pressed by accident, a pocket) is not kept. A quiet recording is brought up to a good level when it
 plays: *Personalize → Audio → Playback boost* (**auto**, off, x2, x4, x8).
 

@@ -181,7 +181,8 @@ zählt zu dem Tag, an dem sie beginnt.
 
 Farben, der Text unter der Uhr, die Pomodoro- und Fokuszeiten, die Signale, der Schlaf - alles in *Einstellungen →
 Anpassen*, jedes mit einer Hilfezeile, und alles in `config.txt` auf dem Gerät gespeichert (eine einfache Textdatei,
-\1
+die du auch bearbeiten kannst).
+
 Die Buchstaben sind zu klein? **Große Schrift** (*Anpassen → Anzeige → Große Schrift*) zeigt Listen, die Notiz, die Editoren und ihre Kopfzeilen in anderthalbfach großen Buchstaben -
 es passen weniger Zeilen auf den Bildschirm, und die Listen scrollen so, dass der gewählte Eintrag sichtbar bleibt.
 
