@@ -19,12 +19,18 @@ if not os.path.isdir(os.path.join(stage, "soundmix_gen")):
 tmp = tempfile.mkdtemp()
 shutil.copytree(stage, os.path.join(tmp, "stage"))
 root = os.path.join(tmp, "stage")
+# soundmix's own code (its build_image.sh stages it instead of extras/) imports two PC-only modules on CPython: empty stand-ins for them
+for name, text in (("engine.py", "Engine = None\nDEFAULT_RATE = 22050\n"), ("params_nature.py", "LAYERS = ()\nROWS = ()\nPRESETS = {}\n")):
+    path = os.path.join(root, "soundmix_gen", name)
+    if not os.path.exists(path):
+        with open(path, "w") as f:
+            f.write(text)
 sys.path.insert(0, root)
 bad = []
 count = 0
 for pkg in ("soundmix_gen", "soundmix_app"):
     for f in sorted(os.listdir(os.path.join(root, pkg))):
-        if f.endswith(".py") and f != "__init__.py":
+        if f.endswith(".py") and f not in ("__init__.py", "engine.py", "params_nature.py"):
             m = pkg + "." + f[:-3]
             count += 1
             try:
