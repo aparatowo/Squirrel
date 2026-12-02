@@ -59,9 +59,21 @@ def make_glyphs(ttf_path, size, wanted, advance=None, threshold=None):
     return glyphs
 
 
+def space_size(size, advance, ascent, descent):
+    """The size to write into the header so that LovyanGFX / M5GFX draw a space `advance` px wide.  They ignore the space glyph's
+    own advance when DRAWING (textWidth does use it) and guess max(size, ascent + descent) * 2 / 7 instead - a 10 px font got 3 px
+    spaces where 6 were measured, and the editor's cursor slid off the text after every space.  The header size is used for
+    nothing else (the line height comes from the glyphs)."""
+    need = -(-advance * 7 // 2)                     # the smallest size whose 2/7 is `advance`
+    return max(size, need) if max(need, ascent + descent) * 2 // 7 == advance else size
+
+
 def build(glyphs, size):
     ascent = max([g["dY"] for g in glyphs if g["height"]] + [0])
     descent = max([g["height"] - g["dY"] for g in glyphs if g["height"]] + [0])
+    space = [g["advance"] for g in glyphs if g["unicode"] == 0x20]
+    if space:
+        size = space_size(size, space[0], ascent, descent)
     out = bytearray(struct.pack(">6i", len(glyphs), 11, size, 0, ascent, descent))
     for g in glyphs:
         out += struct.pack(">7i", g["unicode"], g["height"], g["width"], g["advance"], g["dY"], g["dX"], 0)

@@ -1350,7 +1350,8 @@ def cmd_clean(args):
 
 def font_into_image(repo):
     """Copy the app's font where `make` packs the system file system.  Returns the copy (removed after the build),
-    or None: no font here, or a file of that name is already there (then it is left alone and used)."""
+    or None: no font here, or the very same file is already there (then it is used).  A different file of that name - a copy an
+    interrupted build left behind - is replaced: the image must carry the font of these sources."""
     font = find_font(HERE)
     if font is None:
         say("font       : none found (fonts/" + FONT_NAME + " or " + FONT_NAME + ") - the image has no Polish letters")
@@ -1358,8 +1359,11 @@ def font_into_image(repo):
     folder = os.path.join(repo, *FONT_IN_REPO)
     target = os.path.join(folder, FONT_NAME)
     if os.path.exists(target):
-        say(f"font       : {target} already exists - packed as it is")
-        return None
+        with open(font, "rb") as a, open(target, "rb") as b:
+            if a.read() == b.read():
+                say(f"font       : {target} already exists - the same file, packed as it is")
+                return None
+        say(f"font       : {target} is another font (left by an interrupted build?) - replaced")
     os.makedirs(folder, exist_ok=True)
     shutil.copyfile(font, target)
     say(f"font       : {os.path.relpath(font, HERE)} ({os.path.getsize(font)} bytes) goes into the image -> {FONT_ON_DEVICE}")
