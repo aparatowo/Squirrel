@@ -133,10 +133,10 @@ class AutoSync:
         if node.state == "off":
             self._finish()
 
-    def cancel(self):
-        """A Bluetooth screen takes the radio: the session running in the background ends now."""
+    def cancel(self, why="a Bluetooth screen opened"):
+        """A Bluetooth screen (or a program that needs the memory) takes over: the session running in the background ends now."""
         if self.busy:
-            log("[BLE] auto sync: stopped (a Bluetooth screen opened)")
+            log("[BLE] auto sync: stopped (%s)" % why)
             self._finish()
 
     def _finish(self):

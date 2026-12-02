@@ -471,7 +471,11 @@ class SquirrelApp:
 
         The main loop waits meanwhile: its watchdog is stretched (and set to its normal time again after), no service ticks.  The program is on its
         own for the display, the keypad and the speaker; whatever it leaves behind is put right here: the screen is drawn again from the start."""
-        log("[EXT] start")
+        if self.ble_auto is not None:
+            # a background sync holds the radio's ~23 KB and keeps the garbage collector off (ble/peripheral.radio_gc): a program started meanwhile
+            # had no memory (MemoryError allocating 16 KB, soundmix's Nature right after an auto sync began, 2026-12-02); the sync comes at the next slot
+            self.ble_auto.cancel("a program started")
+        log("[EXT] start (%d bytes free)" % collect())
         _watchdog(stretch=True)
         try:
             fn()
