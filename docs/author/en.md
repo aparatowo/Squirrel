@@ -14,7 +14,7 @@ ADHD requires determination and your own hard work. Decisions made every day, ag
 
 The right tools, built with genuine understanding of what it feels like to live with a diagnosis, can change what's within reach. Every feature in Squirrel! exists because it works for me **or** for someone I know. Because we don't all work the same way — and that needs to be said out loud.
 
-The cuckoo clock — because time blindness is real and disorienting. The no-penalty philosophy — because shame has never once made a task easier to start. The Mind Dump — because a thought with nowhere to go will eat you alive until it finds somewhere. The breathing exercises — because sometimes the whole system needs a reset before anything else is possible.
+The cuckoo clock — because time blindness is real and disorienting. The no-penalty philosophy — because shame has never once made a task easier to start. The Mind Dump — because a thought with nowhere to go will eat you alive until it finds somewhere. The breathing exercises — because sometimes you need to take a breath to be able to move on.
 
 Squirrel! comes from a simple conviction: **if I can manage this, everyone should have the same chance.**
 
