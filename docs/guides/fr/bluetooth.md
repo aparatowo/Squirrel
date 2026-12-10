@@ -33,7 +33,8 @@ Le code n'est demandé qu'une fois. Un appareil non appairé ne reçoit rien et 
 
 ## Au quotidien
 
-- **Synchro rapide :** **Aa** sur l'horloge du Cardputer (ou TAB, puis S) synchronise chaque appareil et revient à
+- **Synchro rapide :** TAB, puis S sur l'horloge du Cardputer synchronise chaque appareil (**Aa** rend plutôt le
+  Cardputer visible pour le téléphone et revient après la session) et revient à
   l'horloge ; sur la montre, **glisser vers le bas** sur l'horloge - elle attend le Cardputer et revient d'elle-même.
 - **Synchroniser** dans *Réglages → Bluetooth* fait la même chose depuis le menu ; ENTER sur un appareil ne synchronise
   que celui-là, et la liste montre quand chacun a été synchronisé et ce qui s'est passé.
@@ -52,7 +53,7 @@ passe à l'autre appareil, sauf si l'entrée a été modifiée après avoir ét�
 
 1. Sur le second Cardputer : *Réglages → Bluetooth → Être visible (téléphone)*.
 2. Sur le chef : *Réglages → Bluetooth → Ajouter un appareil*, choisis-le, tape les 6 chiffres qu'il affiche.
-3. Synchronise comme d'habitude (**Aa** sur l'horloge). Tout ce qui existe d'un côté apparaît de l'autre.
+3. Synchronise comme d'habitude (TAB, puis S sur l'horloge). Tout ce qui existe d'un côté apparaît de l'autre.
 
 Restent séparés : les routines (le chef les écrit), les **notes vocales** et le journal des réussites (chaque appareil garde les siens). Comme « plus récent » se lit sur les horloges, mets d'abord
 les deux Cardputers à l'heure (*Réglages → Heure et date* ; une synchronisation copie aussi la meilleure horloge sur l'autre appareil).

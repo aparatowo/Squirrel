@@ -2,7 +2,8 @@
 #
 # Shortcuts on this screen (modifier keys arrive as ordinary keys here; all of them: docs/guides/en/shortcuts.md):
 #   OPT  - start / pause the focus timer          (touch: double tap starts it, triple tap pauses it)
-#   Aa   - quick sync: every Bluetooth device now (a head; elsewhere Aa opens Mind dump)
+#   Aa   - visible for the phone: this device waits for Squirrel! mobile (or the Web Bluetooth page), syncs and comes
+#          back (where it cannot be a node, Aa opens Mind dump); the quick sync of every device is in the TAB menu (S)
 #   G0   - quick voice recorder (handled by the app, works from here too)
 #   CTRL, then T - a new To-Do;  CTRL, then N - a new note;  CTRL, then J - today's success journal
 #          (CTRL is a key here: it arms the next letter)
@@ -37,7 +38,7 @@ _QUICK = (
     ("s", "Quick sync", ("BLE_HUB", {"mode": "quick", "back": ("CLOCK", {})}), "ble_hub"),
 )
 FOCUS_KEY = 'OPT'         # start / pause the focus timer
-QUICK_SYNC_KEY = 'Aa'     # quick sync (a head); Mind dump where there is no Bluetooth hub
+QUICK_SYNC_KEY = 'Aa'     # visible for the phone (a node, back here after the session); Mind dump where there is no Bluetooth
 _FOCUS_MESSAGES = {
     "started": "Focus ON",
     "resumed": "Focus resumed",
@@ -125,8 +126,9 @@ class ClockScreen(BaseScreen):
             self._notify(_(_FOCUS_MESSAGES[self.app.focus.toggle()]))
             return
         if action == QUICK_SYNC_KEY:
-            if _has("ble_hub"):
-                self.app.set_screen("BLE_HUB", mode="quick", back=("CLOCK", {}))
+            if _has("ble_sync"):
+                # the phone is a head itself: it finds this device only while it is visible
+                self.app.set_screen("BLE_SYNC", back=("CLOCK", {}), quick=True)
             elif _has("text_edit"):
                 self.app.set_screen("MIND_DUMP", return_to=("CLOCK", {}))
             return

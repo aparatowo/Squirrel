@@ -33,7 +33,8 @@ The code is needed only once. A device that has not paired gets nothing and chan
 
 ## Every day
 
-- **Quick sync:** **Aa** on the Cardputer's clock (or TAB, then S) syncs every device and comes back to the clock;
+- **Quick sync:** TAB, then S on the Cardputer's clock syncs every device and comes back to the clock (**Aa** makes the
+  Cardputer visible for the phone instead, and comes back after the session);
   on the watch, **swipe down** on the clock - it waits for the Cardputer and comes back by itself.
 - **Sync now** in *Settings → Bluetooth* does the same from the menu; ENTER on a device syncs only that one, and the
   list shows when each was synced and what happened.
@@ -51,7 +52,7 @@ the record was edited after it was deleted. The first Cardputer (the one you use
 
 1. On the second Cardputer: *Settings → Bluetooth → Be visible*.
 2. On the boss: *Settings → Bluetooth → Add device*, pick it, type the 6 digits it shows.
-3. Sync as usual (**Aa** on the clock). Everything that exists on one side appears on the other.
+3. Sync as usual (TAB, then S on the clock). Everything that exists on one side appears on the other.
 
 What stays apart: routines (the boss writes them), **voice notes** and the success journal (each device keeps its own). Because "later" is read from the
 clocks, give both Cardputers the right time first (*Settings → Time and date*; a sync also copies the better clock to the other device).

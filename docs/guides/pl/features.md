@@ -27,8 +27,8 @@ pikseli w lewo (na zegarku o 16), żeby wyglądał na wyśrodkowany (*Personaliz
 
 <img src="../../../shots/cardputer/pl/clock.png" width="360"> <img src="../../../shots/twatch/pl/clock.png" width="240">
 
-Z zegara: każdy klawisz otwiera menu, **OPT** włącza lub wstrzymuje licznik skupienia, **Aa** synchronizuje Twoje
-urządzenia, **TAB** otwiera małe menu tego, po co sięgasz najczęściej:
+Z zegara: każdy klawisz otwiera menu, **OPT** włącza lub wstrzymuje licznik skupienia, **Aa** robi go widocznym
+dla telefonu, **TAB** otwiera małe menu tego, po co sięgasz najczęściej:
 
 <img src="../../../shots/cardputer/pl/tab-menu.png" width="360">
 
@@ -159,7 +159,7 @@ minuty*); DEL dwa razy zeruje dzień. Pod dzisiejszym czasem: co się udało dzi
 ## 🔗 Synchronizacja Bluetooth
 
 Cardputer i zegarek trzymają się na bieżąco: rutyny, zadania, notatki i ustawienia idą do zegarka; odhaczenia, log
-rutyn i statystyki wracają. **Aa** na zegarze Cardputera synchronizuje od razu; albo pozwól im robić to samym, od co
+rutyn i statystyki wracają. TAB, potem S na zegarze Cardputera synchronizuje od razu (**Aa** robi go widocznym dla telefonu); albo pozwól im robić to samym, od co
 15 minut do co 4 godziny. Wszystko o tym: [synchronizacja Bluetooth](bluetooth.md).
 
 <img src="../../../shots/cardputer/pl/bluetooth.png" width="360"> <img src="../../../shots/twatch/pl/ble_sync.png" width="240">
