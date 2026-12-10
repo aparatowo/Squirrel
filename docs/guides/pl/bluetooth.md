@@ -33,7 +33,8 @@ Kod jest potrzebny tylko raz. Urządzenie niesparowane niczego nie dostaje i nic
 
 ## Na co dzień
 
-- **Szybka synchronizacja:** **Aa** na zegarze Cardputera (albo TAB, potem S) synchronizuje każde urządzenie i wraca
+- **Szybka synchronizacja:** TAB, potem S na zegarze Cardputera synchronizuje każde urządzenie (**Aa** robi za to
+  Cardputera widocznym dla telefonu i wraca po sesji) i wraca
   na zegar; na zegarku **przesunięcie w dół** na zegarze - czeka na Cardputera i sam wraca.
 - **Synchronizuj teraz** w *Ustawienia → Bluetooth* robi to samo z menu; ENTER na urządzeniu synchronizuje tylko to
   jedno, a lista pokazuje, kiedy każde było synchronizowane i co się stało.
@@ -52,7 +53,7 @@ urządzenie, chyba że rekord zmieniono po jego usunięciu. Pierwszy Cardputer (
 
 1. Na drugim Cardputerze: *Ustawienia → Bluetooth → Bądź widoczny (dla telefonu)*.
 2. Na szefie: *Ustawienia → Bluetooth → Dodaj urządzenie*, wybierz go, wpisz 6 cyfr, które pokazuje.
-3. Synchronizuj jak zwykle (**Aa** na zegarze). Wszystko, co jest po jednej stronie, pojawia się po drugiej.
+3. Synchronizuj jak zwykle (TAB, potem S na zegarze). Wszystko, co jest po jednej stronie, pojawia się po drugiej.
 
 Osobno zostają: rutyny (pisze je szef), **notatki głosowe** i dziennik sukcesów (każde urządzenie ma swoje). Ponieważ „późniejsza” wynika z zegarów, ustaw
 najpierw na obu Cardputerach właściwy czas (*Ustawienia → Czas i data*; synchronizacja kopiuje też lepszy zegar na drugie urządzenie).

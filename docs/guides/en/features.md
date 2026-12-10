@@ -27,7 +27,7 @@ left (16 on the watch) to look centred (*Personalize → Display → Clock 1x:xx
 
 <img src="../../../shots/cardputer/en/clock.png" width="360"> <img src="../../../shots/twatch/en/clock.png" width="240">
 
-From the clock: any key opens the menu, **OPT** starts or pauses the focus timer, **Aa** syncs your devices, **TAB**
+From the clock: any key opens the menu, **OPT** starts or pauses the focus timer, **Aa** makes it visible for your phone, **TAB**
 opens a small menu of the things you reach for most:
 
 <img src="../../../shots/cardputer/en/tab-menu.png" width="360">
@@ -157,7 +157,7 @@ DEL twice zeroes today. Under today's time: what went well today and this week, 
 ## 🔗 Bluetooth sync
 
 The Cardputer and the watch keep each other up to date: routines, To-Dos, notes and settings go to the watch; ticks,
-the routine log and statistics come back. **Aa** on the Cardputer's clock syncs at once; or let them sync by themselves
+the routine log and statistics come back. TAB, then S on the Cardputer's clock syncs at once (**Aa** makes it visible for the phone); or let them sync by themselves
 every 15 minutes to 4 hours. All about it: [bluetooth.md](bluetooth.md).
 
 <img src="../../../shots/cardputer/en/bluetooth.png" width="360"> <img src="../../../shots/twatch/en/ble_sync.png" width="240">

@@ -33,7 +33,8 @@ Der Code wird nur einmal gebraucht. Ein nicht gekoppeltes Gerät bekommt nichts 
 
 ## Im Alltag
 
-- **Schnell-Sync:** **Aa** auf der Uhr des Cardputers (oder TAB, dann S) synchronisiert jedes Gerät und kehrt zur Uhr
+- **Schnell-Sync:** TAB, dann S auf der Uhr des Cardputers synchronisiert jedes Gerät (**Aa** macht den Cardputer
+  stattdessen für das Telefon sichtbar und kehrt nach der Sitzung zurück) und kehrt zur Uhr
   zurück; auf der Uhr **nach unten wischen** - sie wartet auf den Cardputer und kehrt von selbst zurück.
 - **Jetzt synchronisieren** in *Einstellungen → Bluetooth* tut dasselbe aus dem Menü; ENTER auf einem Gerät
   synchronisiert nur dieses, und die Liste zeigt, wann jedes synchronisiert wurde und was passiert ist.
@@ -52,7 +53,7 @@ außer der Eintrag wurde nach dem Löschen noch bearbeitet. Der erste Cardputer 
 
 1. Auf dem zweiten Cardputer: *Einstellungen → Bluetooth → Sichtbar sein (für Handy)*.
 2. Auf dem Chef: *Einstellungen → Bluetooth → Gerät hinzufügen*, wähle es, gib die 6 Ziffern ein, die es zeigt.
-3. Wie gewohnt abgleichen (**Aa** auf der Uhr). Alles, was auf einer Seite existiert, erscheint auf der anderen.
+3. Wie gewohnt abgleichen (TAB, dann S auf der Uhr). Alles, was auf einer Seite existiert, erscheint auf der anderen.
 
 Getrennt bleiben: Routinen (der Chef schreibt sie), **Sprachnotizen** und das Erfolgsjournal (jedes Gerät behält seine eigenen). Weil „später“ von den Uhren abgelesen wird, stelle zuerst
 beide Cardputer richtig (*Einstellungen → Zeit und Datum*; ein Abgleich kopiert auch die bessere Uhr auf das andere Gerät).

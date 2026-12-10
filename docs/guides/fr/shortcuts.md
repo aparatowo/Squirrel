@@ -24,7 +24,7 @@ Clavier → Clavier ALT+lettre*).
 |---|---|---|
 | toute autre touche | toucher | le menu principal |
 | OPT | double / triple toucher | lancer / mettre en pause le compteur de concentration (la montre : un double toucher le lance, un triple le met en pause - sur un écran allumé : un toucher sur un écran sombre ne fait que le réveiller) |
-| **Aa** | **glisser vers le bas** | **synchro rapide** : le Cardputer synchronise chaque appareil Bluetooth et revient ; la montre attend le Cardputer et revient |
+| **Aa** | **glisser vers le bas** | **visible pour le téléphone** : le Cardputer attend Squirrel! mobile (ou la page Web Bluetooth), se synchronise et revient ; la montre attend le Cardputer et revient |
 | CTRL, puis T | — | une nouvelle tâche (une touche après l'autre) |
 | CTRL, puis N | — | une nouvelle note texte |
 | CTRL, puis J | — | le journal des réussites du jour (une nouvelle ligne prête) |
@@ -41,7 +41,7 @@ Un petit menu par-dessus l'horloge. **TAB** ou UP / DOWN déplacent, ENTER ouvre
 | N | Notes texte |
 | J | Journal des réussites - la liste du jour |
 | V | Notes vocales |
-| S | Synchro rapide (comme Aa) |
+| S | Synchro rapide : le Cardputer synchronise chaque appareil Bluetooth et revient |
 
 ## Les listes (Liste To-Do, Notes texte, Vide-tête, Notes vocales)
 

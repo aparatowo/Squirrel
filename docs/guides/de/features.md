@@ -27,8 +27,8 @@ links (auf der Uhr 16), damit sie mittig wirkt (*Anpassen → Anzeige → Uhr 1x
 
 <img src="../../../shots/cardputer/de/clock.png" width="360"> <img src="../../../shots/twatch/de/clock.png" width="240">
 
-Von der Uhr aus: jede Taste öffnet das Menü, **OPT** startet oder pausiert den Fokus-Timer, **Aa** synchronisiert
-deine Geräte, **TAB** öffnet ein kleines Menü mit dem, was du am häufigsten brauchst:
+Von der Uhr aus: jede Taste öffnet das Menü, **OPT** startet oder pausiert den Fokus-Timer, **Aa** macht ihn
+für dein Telefon sichtbar, **TAB** öffnet ein kleines Menü mit dem, was du am häufigsten brauchst:
 
 <img src="../../../shots/cardputer/de/tab-menu.png" width="360">
 
@@ -166,8 +166,8 @@ Erfolgstagebuch.
 ## 🔗 Bluetooth-Synchronisation
 
 Der Cardputer und die Uhr halten sich gegenseitig auf dem Laufenden: Routinen, Aufgaben, Notizen und Einstellungen
-gehen zur Uhr; Haken, das Routinen-Protokoll und die Statistik kommen zurück. **Aa** auf der Uhr des Cardputers
-synchronisiert sofort; oder lass sie es selbst tun, von alle 15 Minuten bis alle 4 Stunden. Alles darüber:
+gehen zur Uhr; Haken, das Routinen-Protokoll und die Statistik kommen zurück. TAB, dann S auf der Uhr des Cardputers
+synchronisiert sofort (**Aa** macht ihn für das Telefon sichtbar); oder lass sie es selbst tun, von alle 15 Minuten bis alle 4 Stunden. Alles darüber:
 [Bluetooth-Synchronisation](bluetooth.md).
 
 <img src="../../../shots/cardputer/de/bluetooth.png" width="360"> <img src="../../../shots/twatch/de/ble_sync.png" width="240">
