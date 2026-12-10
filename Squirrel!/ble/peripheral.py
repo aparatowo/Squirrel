@@ -135,6 +135,7 @@ class BleNode:
         self.counts = {"get": 0, "put": 0, "delete": 0, "list": 0, "errors": 0}
         self.last_error = None
         self._queue = []                  # events from the IRQ handler
+        self._dropped = 0                 # writes the IRQ handler had no memory to copy (tick() collects and logs them)
         self._out = []                    # notifications waiting to go
         self._parts = P.Reassembler()
         self._deadline = None
@@ -225,6 +226,15 @@ class BleNode:
         # Runs in the Bluetooth stack's task, on its small stack: copy and go (see ble/central.py)
         if SECRETS.handles(event):
             return SECRETS.irq(event, data)
+        try:
+            self._take(event, data)
+        except MemoryError:
+            # No room even to copy a write (the collector is off while the radio works): it is dropped - the head asks
+            # again - rather than raised in the stack's task, which left the stack without answers at all (no write
+            # response, no notification: the phone's session hung, 2026-12-10).  tick() collects and says so.
+            self._dropped += 1
+
+    def _take(self, event, data):
         if event == _IRQ_GATTS_WRITE:
             conn, handle = data[0], data[1]
             self._queue.append((event, conn, handle, bytes(self._ble.gatts_read(handle))))
@@ -243,6 +253,10 @@ class BleNode:
         if self.state == "off":
             return False
         changed = False
+        if self._dropped:
+            n, self._dropped = self._dropped, 0
+            radio_gc_tick()
+            self._log("[BLE] %d write(s) dropped: no memory (collected)" % n)
         while self._queue:
             event, conn, handle, value = self._queue.pop(0)
             changed = True
