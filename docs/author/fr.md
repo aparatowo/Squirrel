@@ -14,7 +14,7 @@ Le TDAH demande de la détermination et beaucoup de travail personnel. Des déci
 
 Les bons outils, construits avec une vraie compréhension de ce que c'est de vivre avec un diagnostic, peuvent changer ce qui est à portée de main. Chaque fonction de Squirrel! existe parce qu'elle marche pour moi **ou** pour quelqu'un que je connais. Parce que nous ne fonctionnons pas tous de la même façon — et il faut le dire à voix haute.
 
-L'horloge à coucou — parce que la cécité temporelle est réelle et désorientante. La philosophie sans punition — parce que la honte n'a jamais rendu une tâche plus facile à commencer. Le vide-tête — parce qu'une pensée qui n'a nulle part où aller te dévore jusqu'à ce qu'elle trouve sa place. Les exercices de respiration — parce que parfois tout le système a besoin d'un redémarrage avant que quoi que ce soit d'autre soit possible.
+L'horloge à coucou — parce que la cécité temporelle est réelle et désorientante. La philosophie sans punition — parce que la honte n'a jamais rendu une tâche plus facile à commencer. Le vide-tête — parce qu'une pensée qui n'a nulle part où aller te dévore jusqu'à ce qu'elle trouve sa place. Les exercices de respiration — parce qu'il faut parfois reprendre son souffle pour pouvoir avancer.
 
 Squirrel! vient d'une conviction simple : **si moi j'y arrive, tout le monde devrait avoir la même chance.**
 

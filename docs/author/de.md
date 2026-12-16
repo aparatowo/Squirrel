@@ -14,7 +14,7 @@ ADHS verlangt Entschlossenheit und eigene harte Arbeit. Entscheidungen, jeden Ta
 
 Die richtigen Werkzeuge, gebaut mit echtem Verständnis dafür, wie sich das Leben mit einer Diagnose anfühlt, können verändern, was erreichbar ist. Jede Funktion von Squirrel! gibt es, weil sie für mich **oder** für jemanden, den ich kenne, funktioniert. Weil wir nicht alle gleich funktionieren — und das muss laut gesagt werden.
 
-Die Kuckucksuhr — weil Zeitblindheit echt ist und verwirrt. Die Philosophie ohne Strafe — weil Scham noch nie eine Aufgabe leichter anzufangen gemacht hat. Die Gedankenablage — weil ein Gedanke, der nirgendwo hin kann, dich auffrisst, bis er einen Platz findet. Die Atemübungen — weil manchmal das ganze System einen Neustart braucht, bevor irgendetwas anderes möglich ist.
+Die Kuckucksuhr — weil Zeitblindheit echt ist und verwirrt. Die Philosophie ohne Strafe — weil Scham noch nie eine Aufgabe leichter anzufangen gemacht hat. Die Gedankenablage — weil ein Gedanke, der nirgendwo hin kann, dich auffrisst, bis er einen Platz findet. Die Atemübungen — weil man manchmal durchatmen muss, um weitergehen zu können.
 
 Squirrel! kommt aus einer einfachen Überzeugung: **Wenn ich das schaffe, sollte jeder dieselbe Chance haben.**
 

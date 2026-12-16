@@ -139,10 +139,25 @@ class NodeData:
         raise ValueError(P.ERR_UNKNOWN_SET)
 
     def get(self, which, rid):
-        for r in self.records(which):
-            if r.get("id") == rid:
-                return r
-        return None
+        """One record.  To-Dos, notes and thoughts: only its own file is read (not every file of the set - on a device used
+        for weeks that ran the heap out while the radio works, with the collector off: the phone's GET hung, 2026-12-10)."""
+        folder = {P.SET_TODO: "todo", P.SET_NOTES: "notes", P.SET_MIND: "mind"}.get(which)
+        if folder is None:
+            for r in self.records(which):
+                if r.get("id") == rid:
+                    return r
+            return None
+        stems = self.storage.stems(folder)
+        meta = self.storage.meta(folder)
+        ids = meta.ids(stems, self._info["slot"])
+        for stem in stems:
+            if ids.get(stem) == rid:
+                if which == P.SET_TODO:
+                    return self._todo(stem, meta, ids, self.todo.done_map())
+                text = self._read(folder, stem)
+                return None if text is None else {"id": rid, "t": text, "e": meta.get(stem).get("e", 0)}
+        at = meta.tombs().get(rid)
+        return {"id": rid, "e": at, "del": True} if at is not None else None
 
     def put(self, which, r):
         if r.get("del"):                                    # a tombstone: the record is deleted (at the time the other device deleted it)
@@ -201,7 +216,6 @@ class NodeData:
             return None
 
     def _todos(self):
-        from todo_editor import checklist_items
         stems = self.storage.stems("todo")
         meta = self.storage.meta("todo")
         ids = meta.ids(stems, self._info["slot"])
@@ -209,17 +223,24 @@ class NodeData:
         out = []
         for stem in stems:
             _room()
-            text = self._read("todo", stem)
-            if text is None:
-                continue
-            m = meta.get(stem)
-            r = {"id": ids[stem], "t": text, "done": stem in done, "e": m.get("e", 0), "c": m.get("c", 0)}
-            items = checklist_items(text)
-            if items:
-                times = m.get("items", {})
-                r["items"] = [{"t": t, "done": (stem + "#" + t) in done, "c": times.get(t, 0)} for t in items]
-            out.append(r)
+            r = self._todo(stem, meta, ids, done)
+            if r is not None:
+                out.append(r)
         return out
+
+    def _todo(self, stem, meta, ids, done):
+        """One To-Do as a record (its checklist items with their state), or None when its file cannot be read."""
+        from todo_editor import checklist_items
+        text = self._read("todo", stem)
+        if text is None:
+            return None
+        m = meta.get(stem)
+        r = {"id": ids[stem], "t": text, "done": stem in done, "e": m.get("e", 0), "c": m.get("c", 0)}
+        items = checklist_items(text)
+        if items:
+            times = m.get("items", {})
+            r["items"] = [{"t": t, "done": (stem + "#" + t) in done, "c": times.get(t, 0)} for t in items]
+        return r
 
     def _tombs(self, folder):
         meta = self.storage.meta(folder)
@@ -324,7 +345,7 @@ def for_app(app):
     data = NodeData(cfg, app.rtc, app.storage, app.todo_editor, app.routines,
                     events=getattr(app.scheduler, "_events", None), routines_done=app.routines_done,
                     todos_done=app.todos_done, focus=app.focus, kind=kind, name=port_config.PORT_TITLE,
-                    caps=caps_of_port(), slot=peers.slot, has_rtc=chip is not None, peers=peers)
+                    caps=caps_of_port(), slot=peers.slot, has_rtc=chip is not None, peers=peers, app_version=nuts.APP_VERSION)
     data.auth = AuthStore(auth_path(nuts.BASE_DIR))  # the app's pairing keys, on the internal flash too
     return data, peers
 

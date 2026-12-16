@@ -33,7 +33,8 @@ Le code n'est demandé qu'une fois. Un appareil non appairé ne reçoit rien et 
 
 ## Au quotidien
 
-- **Synchro rapide :** **Aa** sur l'horloge du Cardputer (ou TAB, puis S) synchronise chaque appareil et revient à
+- **Synchro rapide :** TAB, puis S sur l'horloge du Cardputer synchronise chaque appareil (**Aa** rend plutôt le
+  Cardputer visible pour le téléphone et revient après la session) et revient à
   l'horloge ; sur la montre, **glisser vers le bas** sur l'horloge - elle attend le Cardputer et revient d'elle-même.
 - **Synchroniser** dans *Réglages → Bluetooth* fait la même chose depuis le menu ; ENTER sur un appareil ne synchronise
   que celui-là, et la liste montre quand chacun a été synchronisé et ce qui s'est passé.
@@ -52,7 +53,7 @@ passe à l'autre appareil, sauf si l'entrée a été modifiée après avoir ét�
 
 1. Sur le second Cardputer : *Réglages → Bluetooth → Être visible (téléphone)*.
 2. Sur le chef : *Réglages → Bluetooth → Ajouter un appareil*, choisis-le, tape les 6 chiffres qu'il affiche.
-3. Synchronise comme d'habitude (**Aa** sur l'horloge). Tout ce qui existe d'un côté apparaît de l'autre.
+3. Synchronise comme d'habitude (TAB, puis S sur l'horloge). Tout ce qui existe d'un côté apparaît de l'autre.
 
 Restent séparés : les routines (le chef les écrit), les **notes vocales** et le journal des réussites (chaque appareil garde les siens). Comme « plus récent » se lit sur les horloges, mets d'abord
 les deux Cardputers à l'heure (*Réglages → Heure et date* ; une synchronisation copie aussi la meilleure horloge sur l'autre appareil).
@@ -74,6 +75,11 @@ Tous cochés veut dire chaque appareil, y compris ceux ajoutés plus tard.
 matérielle valide (la montre en a une).
 
 ## Un téléphone ou un ordinateur
+
+**Squirrel! Companion** (Android) : l'application *Squirrel! mobile* avec son Companion se synchronise avec le
+Cardputer par Bluetooth - routines, To-Do, notes et pensées du Mind dump, dans les deux sens, directement, sans serveur.
+Appuie sur **Aa** sur l'horloge du Cardputer : il devient visible pour le téléphone, se synchronise et revient ; la
+première fois il affiche un code à 6 chiffres à taper sur le téléphone. Plus : [adhd-squirrel.app](https://adhd-squirrel.app).
 
 [`Squirrel!/tools/web/squirrel_ble.html`](../../../Squirrel!/tools/web/squirrel_ble.html) est une page pour Chrome ou
 Edge qui parle aux appareils par Web Bluetooth : reliée au Cardputer (*Réglages → Bluetooth → Être visible*), elle

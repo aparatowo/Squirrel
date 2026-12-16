@@ -174,6 +174,29 @@ ble.central_write(h["time"], P.pack_time({"time": 20373 * 86400 + 8 * 3600 + 15 
 node.tick()
 check("clock set", rtc.set_to[:6] == (2025, 10, 12, 8, 15, 0) and rtc.last_sync_source == "peer")
 
+# GET reads one record only (not the whole set): the same record as in the whole list, a tombstone too
+for which in (P.SET_TODO, P.SET_NOTES):
+    for r in data.records(which):
+        check("get = the record in the list (%d, %d)" % (which, r["id"]), data.get(which, r["id"]) == r)
+gone = data.records(P.SET_TODO, tombs=False)[-1]["id"]
+data.delete(P.SET_TODO, gone)
+tomb = [r for r in data.records(P.SET_TODO) if r["id"] == gone]
+check("get of a deleted To-Do = its tombstone", len(tomb) == 1 and tomb[0].get("del") and data.get(P.SET_TODO, gone) == tomb[0])
+check("get of no record", data.get(P.SET_TODO, 9999) is None)
+
+# no memory to copy a write in the stack's task: dropped (the head asks again), not raised there; tick() says so
+taken = node._take
+def _no_room(event, data_):
+    raise MemoryError
+node._take = _no_room
+try:
+    node._irq(3, (node.conn, h["control"]))
+    check("a write without memory is dropped quietly", node._dropped == 1)
+finally:
+    node._take = taken
+node.tick()
+check("tick() reports the dropped write", node._dropped == 0 and any("dropped" in m for m in log))
+
 # damaged input, a full notification buffer, the end of the session
 check("bad frame", ask(P.CMD_PUT, P.SET_ROUTINES, 2, b"\x00\x01") == ("err", P.ERR_BAD_DATA))
 ble.notify_fails = 3

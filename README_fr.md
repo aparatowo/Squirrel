@@ -75,7 +75,7 @@ Toutes les étapes : [premiers pas](docs/guides/fr/getting-started.md).
 
 - **Pour les utilisateurs :** [premiers pas](docs/guides/fr/getting-started.md) · [fonctions](docs/guides/fr/features.md) ·
   [raccourcis](docs/guides/fr/shortcuts.md) · [synchronisation Bluetooth](docs/guides/fr/bluetooth.md)
-- **Nouveautés :** [notes de version](docs/releases/README.md) - version 3.0 : deux Cardputers qui modifient tous les deux, Son et jeux (musique, nature, jeux) dans un seul firmware, notes vocales audibles, texte agrandi (avant, 2.0 : synchronisation
+- **Nouveautés :** [notes de version](docs/releases/README.md) - version 3.0.1 : synchronisation avec [Squirrel! Companion](https://adhd-squirrel.app) sur Android, Bluetooth plus stable ; version 3.0 : deux Cardputers qui modifient tous les deux, Son et jeux (musique, nature, jeux) dans un seul firmware, notes vocales audibles, texte agrandi (avant, 2.0 : synchronisation
   Bluetooth, quatre langues, listes à cocher)
 - **Pour les développeurs :** [compilation](docs/implementation/fr/building.md) · [ports](docs/implementation/fr/ports.md) ·
   [tous les documents](docs/README.md)

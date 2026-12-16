@@ -14,7 +14,7 @@ ADHD wymaga determinacji i własnej ciężkiej pracy. Decyzji podejmowanych codz
 
 Właściwe narzędzia, zbudowane z prawdziwym rozumieniem tego, jak wygląda życie z diagnozą, mogą zmienić to, co jest w zasięgu. Każda funkcja w Squirrel! istnieje dlatego, że działa dla mnie **lub** dla kogoś, kogo znam. Bo nie działamy jednakowo i to trzeba podkreślać.
 
-Zegar z kukułką — bo ślepota czasowa jest prawdziwa i dezorientująca. Filozofia bez kar — bo wstyd ani razu nie sprawił, że zadanie stało się łatwiejsze do rozpoczęcia. Mind Dump — bo myśl, która nie ma dokąd pójść, będzie cię zjadać dopóki nie pójdzie. Ćwiczenia oddechowe — bo czasem cały system potrzebuje restartu, zanim cokolwiek innego jest możliwe.
+Zegar z kukułką — bo ślepota czasowa jest prawdziwa i dezorientująca. Filozofia bez kar — bo wstyd ani razu nie sprawił, że zadanie stało się łatwiejsze do rozpoczęcia. Mind Dump — bo myśl, która nie ma dokąd pójść, będzie cię zjadać dopóki nie pójdzie. Ćwiczenia oddechowe — bo czasem trzeba wziąć oddech, żeby móc ruszyć dalej.
 
 Squirrel! pochodzi z prostego przekonania: **jeśli ja mogę sobie z tym poradzić, każdy powinien mieć taką szansę.**
 

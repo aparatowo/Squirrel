@@ -28,7 +28,7 @@ pixels vers la gauche (16 sur la montre) pour paraître centrée (*Personnaliser
 <img src="../../../shots/cardputer/fr/clock.png" width="360"> <img src="../../../shots/twatch/fr/clock.png" width="240">
 
 Depuis l'horloge : toute touche ouvre le menu, **OPT** lance ou met en pause le compteur de concentration, **Aa**
-synchronise tes appareils, **TAB** ouvre un petit menu de ce dont tu te sers le plus :
+le rend visible pour ton téléphone, **TAB** ouvre un petit menu de ce dont tu te sers le plus :
 
 <img src="../../../shots/cardputer/fr/tab-menu.png" width="360">
 
@@ -168,7 +168,7 @@ cette semaine, d'après le journal des réussites.
 ## 🔗 Synchronisation Bluetooth
 
 Le Cardputer et la montre se tiennent à jour : routines, tâches, notes et réglages vont à la montre ; les coches, le
-journal des routines et les statistiques reviennent. **Aa** sur l'horloge du Cardputer synchronise tout de suite ; ou
+journal des routines et les statistiques reviennent. TAB, puis S sur l'horloge du Cardputer synchronise tout de suite (**Aa** le rend visible pour le téléphone) ; ou
 laisse-les se synchroniser seuls, de toutes les 15 minutes à toutes les 4 heures. Tout à ce sujet :
 [synchronisation Bluetooth](bluetooth.md).
 

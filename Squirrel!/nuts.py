@@ -193,6 +193,7 @@ POMODORO_LONG_BREAK_MIN = 15    # after the last work block of a round
 POMODORO_CYCLES = 4             # work blocks in one round
 HOURGLASS_MIN = 15              # the hourglass (Focus tools): the minutes it is set to; its screen changes them
 TRAINING_FILE = BASE_DIR + "/training.json"
+APP_VERSION = "3.0.1"            # the release: told to the other devices over Bluetooth (INFO "app", 16 bytes at most)
 ROUTINES_FILE = BASE_DIR + "/routines.json"
 DEFAULT_ROUTINES = ((12, 0, "CHECK TO-DO"), (20, 0, "FILL SUCCESS JOURNAL"))   # (hour, minute, text): every day, made on the first start of
                                 # a device that edits (a Cardputer) when it has no routines.json yet; a watch gets the Cardputer's
