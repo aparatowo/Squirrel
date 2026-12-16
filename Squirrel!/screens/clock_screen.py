@@ -2,7 +2,7 @@
 #
 # Shortcuts on this screen (modifier keys arrive as ordinary keys here; all of them: docs/guides/en/shortcuts.md):
 #   OPT  - start / pause the focus timer          (touch: double tap starts it, triple tap pauses it)
-#   Aa   - visible for the phone: this device waits for Squirrel! mobile (or the Web Bluetooth page), syncs and comes
+#   Aa   - visible for the phone: this device waits for Squirrel! Companion (Squirrel! mobile, Android) (or the Web Bluetooth page), syncs and comes
 #          back (where it cannot be a node, Aa opens Mind dump); the quick sync of every device is in the TAB menu (S)
 #   G0   - quick voice recorder (handled by the app, works from here too)
 #   CTRL, then T - a new To-Do;  CTRL, then N - a new note;  CTRL, then J - today's success journal

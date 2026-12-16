@@ -75,6 +75,11 @@ hardware clock (the watch has one).
 
 ## A phone or a computer
 
+**Squirrel! Companion** (Android): the app *Squirrel! mobile* with its Companion syncs with the Cardputer over
+Bluetooth - routines, To-Dos, notes and Mind dump thoughts, both ways, directly, no server. Press **Aa** on the
+Cardputer's clock: it becomes visible for the phone, syncs and comes back; the first time it shows a 6-digit code to
+type on the phone. More: [adhd-squirrel.app](https://adhd-squirrel.app).
+
 [`Squirrel!/tools/web/squirrel_ble.html`](../../../Squirrel!/tools/web/squirrel_ble.html) is a page for Chrome or Edge
 that talks to the devices over Web Bluetooth: connected to the Cardputer (*Settings → Bluetooth → Be visible*) it edits
 To-Dos, checklists, routines, notes and settings; connected to the watch it ticks and switches routines; it can set

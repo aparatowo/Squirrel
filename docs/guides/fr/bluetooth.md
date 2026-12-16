@@ -76,6 +76,11 @@ matérielle valide (la montre en a une).
 
 ## Un téléphone ou un ordinateur
 
+**Squirrel! Companion** (Android) : l'application *Squirrel! mobile* avec son Companion se synchronise avec le
+Cardputer par Bluetooth - routines, To-Do, notes et pensées du Mind dump, dans les deux sens, directement, sans serveur.
+Appuie sur **Aa** sur l'horloge du Cardputer : il devient visible pour le téléphone, se synchronise et revient ; la
+première fois il affiche un code à 6 chiffres à taper sur le téléphone. Plus : [adhd-squirrel.app](https://adhd-squirrel.app).
+
 [`Squirrel!/tools/web/squirrel_ble.html`](../../../Squirrel!/tools/web/squirrel_ble.html) est une page pour Chrome ou
 Edge qui parle aux appareils par Web Bluetooth : reliée au Cardputer (*Réglages → Bluetooth → Être visible*), elle
 modifie tâches, listes à cocher, routines, notes et réglages ; reliée à la montre, elle coche et active les routines ;

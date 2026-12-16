@@ -24,7 +24,7 @@ Tastatur → ALT+Buchstabe*).
 |---|---|---|
 | jede andere Taste | tippen | das Hauptmenü |
 | OPT | doppelt / dreifach tippen | den Fokus-Timer starten / pausieren (die Uhr: doppelt tippen startet ihn, dreifach pausiert ihn - auf einem hellen Bildschirm: Tippen auf einen dunklen weckt ihn nur) |
-| **Aa** | **nach unten wischen** | **sichtbar für das Telefon**: der Cardputer wartet auf Squirrel! mobile (oder die Web-Bluetooth-Seite), synchronisiert sich und kommt zurück; die Uhr wartet auf den Cardputer und kommt zurück |
+| **Aa** | **nach unten wischen** | **sichtbar für das Telefon**: der Cardputer wartet auf Squirrel! Companion (oder die Web-Bluetooth-Seite), synchronisiert sich und kommt zurück; die Uhr wartet auf den Cardputer und kommt zurück |
 | CTRL, dann T | — | eine neue Aufgabe (eine Taste nach der anderen) |
 | CTRL, dann N | — | eine neue Textnotiz |
 | CTRL, dann J | — | das heutige Erfolgstagebuch (eine neue Zeile bereit) |

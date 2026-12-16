@@ -76,6 +76,11 @@ gültigen Hardware-Uhr (die Uhr hat eine).
 
 ## Ein Handy oder ein Computer
 
+**Squirrel! Companion** (Android): die App *Squirrel! mobile* mit ihrem Companion gleicht über Bluetooth mit dem
+Cardputer ab - Routinen, To-Dos, Notizen und Mind-Dump-Gedanken, in beide Richtungen, direkt, ohne Server. Drücke **Aa**
+auf der Uhr des Cardputers: er wird für das Handy sichtbar, gleicht ab und kehrt zurück; beim ersten Mal zeigt er einen
+6-stelligen Code, den du am Handy eingibst. Mehr: [adhd-squirrel.app](https://adhd-squirrel.app).
+
 [`Squirrel!/tools/web/squirrel_ble.html`](../../../Squirrel!/tools/web/squirrel_ble.html) ist eine Seite für Chrome oder
 Edge, die über Web Bluetooth mit den Geräten spricht: mit dem Cardputer verbunden (*Einstellungen → Bluetooth →
 Sichtbar sein*) bearbeitet sie Aufgaben, Checklisten, Routinen, Notizen und Einstellungen; mit der Uhr verbunden hakt

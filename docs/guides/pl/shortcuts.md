@@ -24,7 +24,7 @@ jako modyfikatory (Aa = wielkie litery, ALT + litera = polska / niemiecka litera
 |---|---|---|
 | każdy inny klawisz | stuknięcie | menu główne |
 | OPT | podwójne / potrójne stuknięcie | włącz / wstrzymaj licznik skupienia (zegarek: podwójne stuknięcie włącza, potrójne wstrzymuje - na zapalonym ekranie: stuknięcie w ciemny tylko go budzi) |
-| **Aa** | **przesunięcie w dół** | **widoczny dla telefonu**: Cardputer czeka na Squirrel! mobile (albo stronę Web Bluetooth), synchronizuje się i wraca; zegarek czeka na Cardputera i wraca |
+| **Aa** | **przesunięcie w dół** | **widoczny dla telefonu**: Cardputer czeka na Squirrel! Companion (albo stronę Web Bluetooth), synchronizuje się i wraca; zegarek czeka na Cardputera i wraca |
 | CTRL, potem T | — | nowe zadanie (klawisz po klawiszu) |
 | CTRL, potem N | — | nowa notatka tekstowa |
 | CTRL, potem J | — | dzisiejszy dziennik sukcesu (z gotową nową linią) |

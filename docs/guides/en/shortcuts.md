@@ -23,7 +23,7 @@ as modifiers (Aa = capital letters, ALT + a letter = a Polish / German letter, s
 |---|---|---|
 | any other key | tap | the main menu |
 | OPT | double tap / triple tap | start / pause the focus timer (the watch: a double tap starts it, a triple tap pauses it - on a lit screen: a tap on a dark one only wakes it) |
-| **Aa** | **swipe down** | **visible for the phone**: the Cardputer waits for Squirrel! mobile (or the Web Bluetooth page), syncs and comes back; the watch waits for the Cardputer and comes back |
+| **Aa** | **swipe down** | **visible for the phone**: the Cardputer waits for Squirrel! Companion (or the Web Bluetooth page), syncs and comes back; the watch waits for the Cardputer and comes back |
 | CTRL, then T | — | a new To-Do (one key after the other) |
 | CTRL, then N | — | a new text note |
 | CTRL, then J | — | today's success journal (a new line ready) |

@@ -345,7 +345,7 @@ def for_app(app):
     data = NodeData(cfg, app.rtc, app.storage, app.todo_editor, app.routines,
                     events=getattr(app.scheduler, "_events", None), routines_done=app.routines_done,
                     todos_done=app.todos_done, focus=app.focus, kind=kind, name=port_config.PORT_TITLE,
-                    caps=caps_of_port(), slot=peers.slot, has_rtc=chip is not None, peers=peers)
+                    caps=caps_of_port(), slot=peers.slot, has_rtc=chip is not None, peers=peers, app_version=nuts.APP_VERSION)
     data.auth = AuthStore(auth_path(nuts.BASE_DIR))  # the app's pairing keys, on the internal flash too
     return data, peers
 
